@@ -15,7 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -35,6 +37,8 @@ fun BackButton(
 
      val interactionSource = remember { MutableInteractionSource() }
      val isPressed by interactionSource.collectIsPressedAsState()
+     var isClickable by remember { mutableStateOf(true) }
+
 
      val containerColor by animateColorAsState(
           targetValue = when {
@@ -85,7 +89,12 @@ fun BackButton(
           ),
           contentPadding = contentPadding,
           interactionSource = interactionSource,
-          onClick = onClick
+          onClick = {
+                    if (isClickable) {
+                         isClickable = false
+                         onClick()
+                    }
+               }
      ) {
           Icon(
                painter = painterResource(id = R.drawable.back_arrow),
