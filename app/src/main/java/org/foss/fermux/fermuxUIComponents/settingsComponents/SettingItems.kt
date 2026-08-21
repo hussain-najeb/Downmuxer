@@ -5,7 +5,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Update
@@ -54,7 +61,6 @@ fun SettingLists(
      val borderColor by animateColorAsState(
           targetValue = if (isPressed) FermuxColors.fermuxActiveIcon else FermuxColors.fermuxGenericBorder
      )
-
 
      Column(modifier = Modifier.fillMaxSize()
      ) {
@@ -116,19 +122,5 @@ fun SettingLists(
                }
           }
           trailingContent?.invoke()
-     }
-}
-
-@Preview (heightDp = 900, showBackground = true,backgroundColor = 0xFF181825)
-@Composable
-fun Previews() {
-     Column(modifier = Modifier.padding(6.dp)) {
-          SettingLists(
-               "titel",
-               "espikfjosieng",
-               icon = Icons.Outlined.Start,
-               onClick = {},
-
-          )
      }
 }
