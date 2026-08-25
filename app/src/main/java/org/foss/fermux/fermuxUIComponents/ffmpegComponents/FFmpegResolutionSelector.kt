@@ -9,16 +9,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderColors
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.foss.fermux.settings.logic.FFmpegSettingsViewModel
 import org.foss.fermux.ui.theme.FermuxColors
-import kotlin.math.roundToInt
 
 @Composable
 fun ResolutionSelect(
@@ -39,11 +35,11 @@ fun ResolutionSelect(
     @SuppressLint("ContextCastToActivity") settingsViewModel: FFmpegSettingsViewModel = viewModel(viewModelStoreOwner = LocalContext.current as ComponentActivity)
 ) {
     val resolution by settingsViewModel.videoResolution.collectAsStateWithLifecycle()
-    val options = listOf("" to "Original", "480" to "480p", "720" to "720p", "1080" to "1080p")
+    val options = listOf("" to "Original", "480" to "480p", "720" to "720p", "1080" to "1080p", "1440" to "1440p")
 
     AnimatedVisibility(
         visible = expanded,
-        enter = slideInVertically(animationSpec = tween(200)) + fadeIn(initialAlpha = 0.3f),
+        enter = slideInVertically(animationSpec = tween(200)) + fadeIn(initialAlpha = 0.2f),
         exit = slideOutVertically(animationSpec = tween(250)) + fadeOut(targetAlpha = 0.1f)
     ) {
         Surface(
@@ -52,13 +48,33 @@ fun ResolutionSelect(
             shape = RoundedCornerShape(8.dp),
             border = BorderStroke(1.dp, color = FermuxColors.fermuxHelperBorder)
         ) {
-            Row(modifier = Modifier.padding(7.dp)) {
-                options.forEach { (value, label) ->
-                    FilterChip(
-                        selected = resolution == value,
-                        onClick = { settingsViewModel.setVideoResolution(value) },
-                        label = { Text(label) }
-                    )
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .padding(7.dp)
+                    .fillMaxWidth()
+            ) {
+            options.forEachIndexed { position, (selectedChoice, names) ->
+                    SegmentedButton(
+                        selected = resolution == selectedChoice,
+                        onClick = { settingsViewModel.setVideoResolution(selectedChoice) },
+                        icon = {},
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = position, 
+                            count = options.size,
+                            baseShape = RoundedCornerShape(8.dp)
+        ),
+        
+        colors = SegmentedButtonDefaults.colors(
+            activeContainerColor = FermuxColors.activeContainer,
+            activeContentColor = FermuxColors.activeContent,
+            inactiveContainerColor = FermuxColors.inActiveContainer,
+            inactiveContentColor = FermuxColors.inActiveContent,
+            activeBorderColor = FermuxColors.fermuxSecondaryBorder,
+            inactiveBorderColor = FermuxColors.fermuxGenericBorder
+        ),
+                    ) {
+                        Text(names)
+                    }
                 }
             }
         }
