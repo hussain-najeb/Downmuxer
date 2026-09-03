@@ -28,17 +28,19 @@ import org.foss.fermux.settings.logic.DownloaderSettingsViewModel
 import org.foss.fermux.ui.theme.FermuxColors
 import org.foss.fermux.ytdlp.logic.downloader.Aria2cMode
 
-private val aria2cModeOptions = listOf(
-     Aria2cMode.Disabled to "Off",
-     Aria2cMode.EdgeCaseOnly to "Edge Case",
-     Aria2cMode.Always to "Always"
-)
-
 @Composable
 fun Aria2cModeSelector(
      expanded: Boolean,
      downloaderSettingsViewModel: DownloaderSettingsViewModel
 ) {
+
+     val aria2cModeOptions = listOf(
+     Aria2cMode.Disabled to "Off",
+     Aria2cMode.EdgeCaseOnly to "Edge Case",
+     Aria2cMode.Always to "Always"
+     )
+
+
      val aria2cMode by downloaderSettingsViewModel.aria2cMode.collectAsStateWithLifecycle()
 
      AnimatedVisibility(
