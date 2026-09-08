@@ -3,6 +3,7 @@ package org.foss.fermux.fermuxUIComponents.buttons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,12 +37,12 @@ fun ErrorCopyButton(
      val isPressed by interactionSource.collectIsPressedAsState()
 
      val containerColor by animateColorAsState(
-          targetValue = if (isPressed) FermuxColors.fermuxActiveButton else Color.White,
+          targetValue = if (isPressed) FermuxColors.fermuxActiveButton else FermuxColors.fermuxInActiveButton,
           animationSpec = tween(200),
           label = "Fermux Button Colors",
      )
      val iconColor by animateColorAsState(
-          targetValue = if (isPressed) FermuxColors.fermuxActiveIcon else FermuxColors.fermuxInActiveButton,
+          targetValue = if (isPressed) FermuxColors.fermuxActiveIcon else FermuxColors.fermuxWhiteColor,
           animationSpec = tween(200),
           label = "Fermux Icon Colors"
      )
@@ -57,6 +58,7 @@ fun ErrorCopyButton(
           }
                .size(componentSize),
           shape = RoundedCornerShape(16.dp),
+          border = BorderStroke(1.dp, FermuxColors.fermuxHelperBorder),
           colors = ButtonDefaults.textButtonColors(
                containerColor = containerColor,
           ),
