@@ -25,10 +25,10 @@ fun ThumbnailSelector(
      val downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel()
 
      val thumbnailOptions = listOf(
-          ThumbnailFormat.Avfi to "avfi",
+          ThumbnailFormat.Off to "off",
           ThumbnailFormat.Jpeg to "jpeg",
           ThumbnailFormat.Png to "png",
-          ThumbnailFormat.WebP to "webp"
+          ThumbnailFormat.WebP to "webp",
      )
 
 
