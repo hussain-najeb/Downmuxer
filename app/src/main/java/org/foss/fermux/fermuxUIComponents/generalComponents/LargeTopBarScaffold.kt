@@ -25,7 +25,7 @@ import org.foss.fermux.ui.theme.FermuxColors
 fun LargeTopBarScaffold(
      modifier: Modifier = Modifier,
      title: String,
-     onBack: () -> Unit,
+     onBack: (() -> Unit)? = null,
      helperButton: (()  -> Unit)? = null,
      helperImage: Int? = null,
      snackbarHost: (@Composable () -> Unit)? = null,
@@ -65,6 +65,7 @@ fun LargeTopBarScaffold(
                          )
                     },
                     navigationIcon = {
+                         if (onBack != null)
                          BackButton(
                               modifier = Modifier.padding(10.dp).size(44.dp),
                               onClick = onBack
