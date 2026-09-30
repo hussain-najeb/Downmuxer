@@ -20,15 +20,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import org.foss.fermux.R
-import org.foss.fermux.ui.theme.FermuxColor
 import org.foss.fermux.ui.theme.FermuxColors
-
 
 
 @Composable
 fun BackButton(
      modifier: Modifier = Modifier,
-     color: FermuxColor = FermuxColors,
      border: BorderStroke? = BorderStroke(1.dp, Color.Transparent),
      contentPadding: PaddingValues = PaddingValues(4.dp),
      onClick: () -> Unit
@@ -39,13 +36,13 @@ fun BackButton(
      var isClickable by remember { mutableStateOf(true) }
 
      val iconColor by animateColorAsState(
-          targetValue = if (isPressed) color.fermuxActiveIcon else color.fermuxWhiteColor,
+          targetValue = if (isPressed) FermuxColors.fermuxActiveIcon else FermuxColors.fermuxWhiteColor,
           animationSpec = tween(durationMillis = 150),
           label = "Fermux Icon Colors"
      )
 
      val buttonAnimation by animateFloatAsState(
-          targetValue = if (isPressed) 0.90f else 1.0f,
+          targetValue = if (isPressed) 0.95f else 1.0f,
           animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
           label = "Fermux Button Animation"
      )
