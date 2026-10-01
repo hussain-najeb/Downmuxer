@@ -53,13 +53,6 @@ fun MainAppCard(
      val interactionSource = remember { MutableInteractionSource() }
      val isPressed by interactionSource.collectIsPressedAsState()
 
-
-     val iconColor by animateColorAsState(
-          targetValue = if (isPressed) FermuxColors.fermuxWhiteColor else FermuxColors.fermuxWhiteColor,
-          animationSpec = tween(delayMillis = 10),
-          label = "color of main page"
-     )
-
      val iconBackground by animateColorAsState(
           targetValue = if (isPressed) FermuxColors.deepBlue else FermuxColors.fermuxComponents,
           animationSpec = tween(delayMillis = 10),
@@ -121,14 +114,13 @@ fun MainAppCard(
                          Image(
                               painter = painterResource(id = image),
                               contentDescription = null,
-                              colorFilter = ColorFilter.tint(iconColor),
+                              colorFilter = ColorFilter.tint(FermuxColors.fermuxWhiteColor),
                               contentScale = ContentScale.Crop,
                               modifier = Modifier
                                    .size(100.dp)
                                    .align(Alignment.CenterVertically)
                          )
                }
-
                Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = descriptionBackground,
