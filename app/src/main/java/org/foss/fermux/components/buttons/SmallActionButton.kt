@@ -13,7 +13,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -30,7 +32,6 @@ fun SmallActionButton(
 
      val interactionSource = remember { MutableInteractionSource() }
      val isPressed by interactionSource.collectIsPressedAsState()
-     var isClickable by remember { mutableStateOf(true) }
 
      val iconColor by animateColorAsState(
           targetValue = if (isPressed) FermuxColors.downriver else FermuxColors.skyBlue,
@@ -63,12 +64,7 @@ fun SmallActionButton(
                contentColor = FermuxColors.white
           ),
           interactionSource = interactionSource,
-          onClick = {
-               if (isClickable) {
-                    isClickable = false
-                    onClick()
-               }
-          }
+          onClick = onClick
      ) {
           Icon(
                painter = painterResource(id = image),
