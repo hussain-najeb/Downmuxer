@@ -28,6 +28,7 @@ fun FilterButton(
      modifier: Modifier = Modifier,
      iconModifier: Modifier = Modifier,
      image: Int,
+     enabled: Boolean = true,
      onClick: () -> Unit
 ) {
 
@@ -72,6 +73,7 @@ fun FilterButton(
                containerColor = containerColor,
                contentColor = FermuxColors.white
           ),
+          enabled = enabled,
           interactionSource = interactionSource,
           onClick = onClick
      ) {
