@@ -228,7 +228,11 @@ fun DownloadContent(
                         activeColor = FermuxColors.fermuxErrorCardColor,
                         activeIconColor = FermuxColors.white,
                         onClick = { submitUrl() }
-                    )
+                    ) // todo. Add a "best" option and more options of download and chnage how he options look,
+                        //  make them two at a time, not one, and remove the description, eveyone kmows what
+                    // 1080 means, make them look better as well
+                    // Todo. add the notif change from yesterday to today, with the bell chnage, and if you rejcet by accedant, make
+                        // it so you can press it again, android boilerplate shit nonsense
                 }
                 Box(
                     modifier = Modifier
@@ -241,7 +245,7 @@ fun DownloadContent(
                         image = R.drawable.sequence,
                         onClick = {
                             navController.navigate(Miscellaneous.SequentialDownloader.route)
-                        }
+                        } // todo, see why there is an ugly navbar color same as background and not taking the color of the surface
                     )
                 }
             }

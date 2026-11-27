@@ -35,7 +35,7 @@ fun StandardButton(
     border: Boolean? = false,
     activeIconColor: Color = FermuxColors.downriver,
     inActiveIconColor: Color = FermuxColors.white,
-    activeColor: Color = FermuxColors.fermuxActiveButton,
+    activeColor: Color = FermuxColors.white,
     inActiveColor: Color = FermuxColors.mutedBlue
 ) {
 

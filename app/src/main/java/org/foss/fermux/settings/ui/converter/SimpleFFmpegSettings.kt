@@ -102,7 +102,7 @@ fun SimpleFFmpegSetting(
         ),
         InfoListClass(
             title = "Notifications",
-            description = "Press to enable notifications",
+            description = if (bellState) "Notification enabled" else "Press to enable notifications",
             image = if (bellState) R.drawable.bell_on else R.drawable.bell_off,
             onClick = requestNotificationPermission,
             position = TilePosition.MIDDLE

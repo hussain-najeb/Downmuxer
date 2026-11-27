@@ -123,7 +123,7 @@ fun ConversionCard(
             IconTextButton(
                 modifier = Modifier.align(Alignment.CenterVertically),
                 text = "Play",
-                enabled = conversionState == ProgressState.Done,
+                enabled = conversionState == ProgressState.Done, // TODO. remove enabled, throw the button inside the thumbnail pictur card and add to it an icon
                 onClick = {
                     outputUri?.let { context.openMedia(it) }
                 }

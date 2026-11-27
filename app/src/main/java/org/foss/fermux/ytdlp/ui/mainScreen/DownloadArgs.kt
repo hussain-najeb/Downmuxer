@@ -141,12 +141,7 @@ fun DownloaderArgs(navController: NavController) {
             dialogImage = R.drawable.file_image,
             dialogContent = {
                 ModularSegmentedButtons(
-                    optionsList = listOf(
-                        ThumbnailFormat.Off to "off",
-                        ThumbnailFormat.Jpeg to "jpeg",
-                        ThumbnailFormat.Png to "png",
-                        ThumbnailFormat.WebP to "webp",
-                    ),
+                    optionsList = ThumbnailFormat.entries.map { it to it.thumbnailFormat },
                     selectedOption = thumbnailFormat,
                     onSelected = downloaderSettingsViewModel::setThumbnailFormat
                 )

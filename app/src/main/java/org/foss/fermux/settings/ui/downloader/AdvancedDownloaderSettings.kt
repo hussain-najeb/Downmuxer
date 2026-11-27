@@ -222,11 +222,7 @@ fun AdvancedDownloaderSettings(
             dialogContent = {
                 ModularSegmentedButtons(
                     enabled = externalDownloadersEnabled,
-                    optionsList = listOf(
-                        ExternalDownloaders.Disabled to "Disabled",
-                        ExternalDownloaders.FFmpegAsExternal to "FFmpeg",
-                        ExternalDownloaders.YtdlpNativeDownloader to "HLS Native"
-                    ),
+                    optionsList = ExternalDownloaders.entries.map { it to it.external },
                     selectedOption = externalDownloaders,
                     onSelected = downloaderSettingsViewModel::setExternalDownloaders
                 )

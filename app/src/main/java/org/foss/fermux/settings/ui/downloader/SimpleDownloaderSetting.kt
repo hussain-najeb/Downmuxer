@@ -161,7 +161,7 @@ fun SimpleDownloaderPage(
 
     MediumTopBarScaffold(
         title = "Downloader Settings",
-        onBack = { navController.popBackStack() },
+        onBack = navController::popBackStack,
         snackbarHost = { AppSnackBar(snackbarHostState) }
     ) { paddingValues ->
         Column(

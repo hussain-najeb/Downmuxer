@@ -142,10 +142,10 @@ enum class IpvConnection {
     Disabled
 }
 
-enum class ExternalDownloaders {
-    Disabled,
-    FFmpegAsExternal,
-    YtdlpNativeDownloader
+enum class ExternalDownloaders(val external: String) {
+    Disabled("Disabled"),
+    FFmpegAsExternal("ffmpeg"),
+    YtdlpNativeDownloader("yt-dlp")
 }
 
 enum class QuickDownloadFormats(val quickDownloadFormats: String) {

@@ -166,8 +166,7 @@ fun SequentialIdle(
                     contentAlignment = Alignment.BottomStart
                 ) {
                     StandardButton(
-                        modifier = Modifier
-                            .padding(5.dp),
+                        modifier = Modifier.padding(5.dp),
                         image = R.drawable.settings_2,
                         onClick = sequentialViewModel::showBottomSheet
                     )
@@ -178,11 +177,13 @@ fun SequentialIdle(
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     StandardButton(
-                        modifier = Modifier.padding(5.dp),
-                        image = R.drawable.add,
+                        modifier = Modifier
+                            .padding(5.dp),
+                        image = R.drawable.download_side_bar,
+                        enabled = true,
                         onClick = {
-                            sequentialViewModel.downloadUrl.add(SequentialItem())
-                        }
+                            sequentialViewModel.startSequentiallyDownloading(context, submittedUrls)
+                        },
                     )
                 }
 
@@ -191,13 +192,11 @@ fun SequentialIdle(
                     contentAlignment = Alignment.BottomEnd
                 ) {
                     StandardButton(
-                        modifier = Modifier
-                            .padding(5.dp),
-                        image = R.drawable.download_side_bar,
-                        enabled = true,
+                        modifier = Modifier.padding(5.dp),
+                        image = R.drawable.add,
                         onClick = {
-                            sequentialViewModel.startSequentiallyDownloading(context, submittedUrls)
-                        },
+                            sequentialViewModel.downloadUrl.add(SequentialItem())
+                        }
                     )
                 }
             }
