@@ -89,7 +89,12 @@ fun FermuxAppMainScreen(
             }
 
             is IncomingAction.DeepLink -> {
-                if (navController.currentDestination?.route != MainScreens.Downloader.route) {
+                val targetRoute = when (action.intent.data?.host) {
+                    "downloader" -> MainScreens.Downloader.route
+                    "converter" -> MainScreens.Converter.route
+                    else -> null
+                }
+                if (targetRoute == null || navController.currentDestination?.route != targetRoute) {
                     navController.handleDeepLink(action.intent)
                 }
             }
@@ -122,7 +127,10 @@ fun FermuxAppMainScreen(
             route = MainScreens.Downloader.route,
             deepLinks = listOf(navDeepLink { uriPattern = "fermux://downloader" })
         ) { DownloadContent(navController) }
-        composable(route = MainScreens.Converter.route) { ConverterScreen(navController) }
+        composable(
+            route = MainScreens.Converter.route,
+            deepLinks = listOf(navDeepLink { uriPattern = "fermux://converter" })
+        ) { ConverterScreen(navController) }
 
         // Settings Screens
         composable(SettingsScreens.SimpleDownloader.route) { SimpleDownloaderPage(navController) }

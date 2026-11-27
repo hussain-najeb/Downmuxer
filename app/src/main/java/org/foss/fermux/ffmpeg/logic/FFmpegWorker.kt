@@ -1,12 +1,19 @@
 package org.foss.fermux.ffmpeg.logic
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.work.*
 import androidx.work.ListenableWorker.Result.failure
@@ -15,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import org.foss.fermux.R
 import org.foss.fermux.dataStore.DataStoreFFmpegSettings
 import org.foss.fermux.dataStore.FFmpegSettingsRepo
+import org.foss.fermux.main.MainActivity
 import org.foss.fermux.settings.logic.buildFFmpegArgs
 import org.foss.fermux.utils.copyFileToDownloads
 import org.foss.youtube.next.YoutubeDL
@@ -42,6 +50,68 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         )
     }
 
+    private val routeSetup = Intent(
+        Intent.ACTION_VIEW,
+        "fermux://converter".toUri(),
+        applicationContext,
+        MainActivity::class.java
+    ).apply {
+        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+    }
+
+    private val openRoute = PendingIntent.getActivity(
+        applicationContext,
+        id.hashCode(),
+        routeSetup,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    private fun canPostNotifications(): Boolean =
+        Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(
+            applicationContext,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+    private fun showSuccess(displayName: String) {
+        if (!canPostNotifications()) return
+        createFFmpegNotifChannel()
+        val notification = NotificationCompat.Builder(
+            applicationContext,
+            FFMPEG_CHANNEL_ID
+        )
+            .setSmallIcon(R.drawable.ffmpeg)
+            .setContentTitle("Conversion complete")
+            .setContentText("Saved $displayName — tap to view")
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openRoute)
+            .build()
+        NotificationManagerCompat.from(applicationContext)
+            .notify(FFMPEG_RESULT_NOTIFICATION_ID, notification)
+    }
+
+    private fun showFailure(message: String) {
+        if (!canPostNotifications()) return
+        createFFmpegNotifChannel()
+        val notification = NotificationCompat.Builder(
+            applicationContext,
+            FFMPEG_CHANNEL_ID
+        )
+            .setSmallIcon(R.drawable.ffmpeg)
+            .setContentTitle("Conversion failed, tap to view")
+            .setContentText(message.take(120))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openRoute)
+            .build()
+        NotificationManagerCompat.from(applicationContext)
+            .notify(FFMPEG_RESULT_NOTIFICATION_ID, notification)
+    }
+
     private fun createFFmpegNotif(
         progress: Int?,
         text: String
@@ -64,6 +134,7 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             )
             .setOnlyAlertOnce(true)
             .setOngoing(true)
+            .setContentIntent(openRoute)
             .addAction(
                 R.drawable.cancel_buttons,
                 "Cancel Conversion",
@@ -84,6 +155,7 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
     companion object {
         private const val FFMPEG_NOTIFICATION_ID = 1002
+        private const val FFMPEG_RESULT_NOTIFICATION_ID = 1004
         private const val FFMPEG_CHANNEL_ID = "Converter_Notif"
     }
 
@@ -258,11 +330,13 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                                 displayName,
                                 subFolder = "fermux/converter"
                             )
+                            showSuccess(displayName)
                             Result.success(workDataOf("outputFile" to copied.uri.toString()))
                         }
                     } else {
                         val logs = output.toString().take(8_000)
                         Log.d("fermuxFFmpeg", "FFmpeg failed with rc: $exitCode\n$logs")
+                        showFailure("FFmpeg exited with code $exitCode")
                         failure(workDataOf("error" to logs))
                     }
                 } finally {
@@ -283,6 +357,7 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             val error = e.message
                 ?.take(4_000)
                 ?: "FFmpeg logging failed"
+            showFailure(error)
             failure(workDataOf("error" to error))
         }
     }

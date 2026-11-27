@@ -231,8 +231,6 @@ fun DownloadContent(
                     ) // todo. Add a "best" option and more options of download and chnage how he options look,
                         //  make them two at a time, not one, and remove the description, eveyone kmows what
                     // 1080 means, make them look better as well
-                    // Todo. add the notif change from yesterday to today, with the bell chnage, and if you rejcet by accedant, make
-                        // it so you can press it again, android boilerplate shit nonsense
                 }
                 Box(
                     modifier = Modifier
