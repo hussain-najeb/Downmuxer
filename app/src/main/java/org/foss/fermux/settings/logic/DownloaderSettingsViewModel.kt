@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.foss.fermux.dataStore.DataStoreDownloaderSettings
 import org.foss.fermux.dataStore.DownloaderArgumentsSnapshot
+import org.foss.fermux.dataStore.DownloaderSettingsRepo
 import org.foss.fermux.dataStore.DownloaderSettingsSnapshot
 import org.foss.fermux.ytdlp.logic.oneTimeDownloader.*
 import org.foss.youtube.next.YoutubeDL
@@ -20,216 +21,51 @@ import java.util.concurrent.atomic.AtomicBoolean
 class DownloaderSettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val settingsTab = DataStoreDownloaderSettings(application.applicationContext)
 
-    val downloaderBellState: StateFlow<Boolean> = settingsTab.downloaderBellState
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val settings: StateFlow<DownloaderArgsClass> = settingsTab.settings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DownloaderArgsClass()
+        )
 
-    val quickJS: StateFlow<Boolean> = settingsTab.quickJS
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
-
-    val fingerprint: StateFlow<Boolean> = settingsTab.fingerprinting
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
-
-    val sleepRequest: StateFlow<Int> = settingsTab.sleepRequest
-        .stateIn(viewModelScope, SharingStarted.Lazily, 0)
-
-    val playlistState: StateFlow<Boolean> = settingsTab.playlistStatus
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
-
-    val aria2cMode: StateFlow<Aria2NextMode> = settingsTab.aria2NextMode
-        .stateIn(viewModelScope, SharingStarted.Lazily, Aria2NextMode.Disabled)
-
-    val thumbnailFormat: StateFlow<ThumbnailFormat> = settingsTab.thumbnailFormat
-        .stateIn(viewModelScope, SharingStarted.Lazily, ThumbnailFormat.Png)
-
-    val audioFormats: StateFlow<AudioFormat> = settingsTab.audioFormat
-        .stateIn(viewModelScope, SharingStarted.Lazily, AudioFormat.Mp3Format)
-
-    val videoFormats: StateFlow<VideoFormat> = settingsTab.videoFormat
-        .stateIn(viewModelScope, SharingStarted.Lazily, VideoFormat.Mp4Format)
-
-    val videoComp: StateFlow<Boolean> = settingsTab.videoComp
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
-    val externalDownloaders: StateFlow<ExternalDownloaders> = settingsTab.externalDownloaders
-        .stateIn(viewModelScope, SharingStarted.Lazily, ExternalDownloaders.YtdlpNativeDownloader)
-
-    val history: StateFlow<Boolean> = settingsTab.history
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
-
-    val embedThumbnail: StateFlow<Boolean> = settingsTab.embedThumbnail
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
-
-    val ytdlpDetails: StateFlow<Boolean> = settingsTab.ytdlpDetails
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
-    val sponsorBlock: StateFlow<Boolean> = settingsTab.sponsorBlock
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
-
-    val sponsorBlockCategories: StateFlow<Set<String>> = settingsTab.sponsorBlockCategories
-        .stateIn(viewModelScope, SharingStarted.Lazily, setOf("sponsor", "selfpromo", "interaction"))
-
-    val upToDate: StateFlow<Boolean> = settingsTab.upToDate
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
-    val ytdlpChannel: StateFlow<YtdlpChannel> = settingsTab.ytdlpChannel
-        .stateIn(viewModelScope, SharingStarted.Lazily, YtdlpChannel.Nightly)
-
-    val wifi: StateFlow<Connectivity> = settingsTab.wifi
-        .stateIn(viewModelScope, SharingStarted.Lazily, Connectivity.Any)
-
-    val ipv: StateFlow<IpvConnection> = settingsTab.ipvConnection
-        .stateIn(viewModelScope, SharingStarted.Lazily, IpvConnection.Disabled)
-
-    val fragRetries: StateFlow<Int> = settingsTab.fragRetries
-        .stateIn(viewModelScope, SharingStarted.Lazily, 10)
-
-    val retries: StateFlow<Int> = settingsTab.retries
-        .stateIn(viewModelScope, SharingStarted.Lazily, 10)
-
-    val quickDownloads: StateFlow<Boolean> = settingsTab.quickDownloads
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
-
-    val quickFormat: StateFlow<QuickDownloadFormats> = settingsTab.quickFormat
-        .stateIn(viewModelScope, SharingStarted.Lazily, QuickDownloadFormats.QuickVideo)
-
-    val quickAudio: StateFlow<QuickAudioQuality> = settingsTab.quickAudio
-        .stateIn(viewModelScope, SharingStarted.Lazily, QuickAudioQuality.Best)
-
-    val quickVideo: StateFlow<QuickVideoQuality> = settingsTab.quickVideo
-        .stateIn(viewModelScope, SharingStarted.Lazily, QuickVideoQuality.HD1080)
-
-    val seqFormat: StateFlow<SeqFormat> = settingsTab.seqFormat
-        .stateIn(viewModelScope, SharingStarted.Lazily, SeqFormat.SeqVideo)
-
-    val seqAudio: StateFlow<SeqAudioQuality> = settingsTab.seqAudio
-        .stateIn(viewModelScope, SharingStarted.Lazily, SeqAudioQuality.Best)
-
-    val seqVideo: StateFlow<SeqVideoQuality> = settingsTab.seqVideo
-        .stateIn(viewModelScope, SharingStarted.Lazily, SeqVideoQuality.HD720)
-
-    fun setSleepRequest(value: Int) {
-        viewModelScope.launch { settingsTab.setSleepRequest(value) }
+    private fun launcher(value: suspend DownloaderSettingsRepo.() -> Unit) {
+        viewModelScope.launch { settingsTab.value() }
     }
 
-    fun setAria2NextMode(value: Aria2NextMode) {
-        viewModelScope.launch { settingsTab.setAria2NextMode(value) }
-    }
+    fun setSleepRequest(value: Int) = launcher { setSleepRequest(value) }
+    fun setAria2NextMode(value: Aria2NextMode) = launcher { setAria2NextMode(value) }
+    fun setThumbnailFormat(value: ThumbnailFormat) = launcher { setThumbnail(value) }
+    fun setAudioFormat(value: AudioFormat) = launcher { setAudioFormat(value) }
+    fun setVideoFormat(value: VideoFormat) = launcher { setVideoFormat(value) }
+    fun setVideoComp(value: Boolean) = launcher { setVideoComp(value) }
+    fun setExternalDownloaders(value: ExternalDownloaders) = launcher { setExternalDownloader(value) }
+    fun setPlaylistState(value: Boolean) = launcher { setPlaylistStatus(value) }
+    fun setEmbedThumbnail(value: Boolean) = launcher { setEmbedThumbnail(value) }
+    fun setHistory(value: Boolean) = launcher { setHistory(value) }
+    fun setQuickJS(value: Boolean) = launcher { setQuickJS(value) }
+    fun setFingerprint(value: Boolean) = launcher { setFingerprinting(value) }
+    fun setYtdlpDetails(value: Boolean) = launcher { setYtdlpDetails(value) }
+    fun setSponsorBlock(value: Boolean) = launcher { setSponsorBlock(value) }
+    fun setSponsorBlockCategories(value: Set<String>) = launcher { setSponsorBlockCategories(value) }
+    fun setDownloaderBellState(value: Boolean) = launcher { setDownloaderBellState(value) }
+    fun setWifi(value: Connectivity) = launcher { setWifi(value) }
+    fun setIpvConnection(value: IpvConnection) = launcher { setIpvConnection(value) }
+    fun setFragRetries(value: Int) = launcher { setFragRetries(value) }
+    fun setRetries(value: Int) = launcher { setRetries(value) }
+    fun setQuickDownloads(value: Boolean) = launcher { setQuickDownloads(value) }
+    fun setQuickFormat(value: QuickDownloadFormats) = launcher { setQuickFormat(value) }
+    fun setQuickVideo(value: QuickVideoQuality) = launcher { setQuickVideo(value) }
+    fun setQuickAudio(value: QuickAudioQuality) = launcher { setQuickAudio(value) }
+    fun setSeqFormat(value: SeqFormat) = launcher { setSeqFormat(value) }
+    fun setSeqAudio(value: SeqAudioQuality) = launcher { setSeqAudio(value) }
+    fun setSeqVideo(value: SeqVideoQuality) = launcher { setSeqVideo(value) }
 
-    fun setThumbnailFormat(value: ThumbnailFormat) {
-        viewModelScope.launch { settingsTab.setThumbnail(value) }
-    }
+    suspend fun resetDownloaderSettings(): DownloaderSettingsSnapshot = settingsTab.resetYtdlp()
+    suspend fun restoreDownloaderSettings(snapshot: DownloaderSettingsSnapshot) = settingsTab.restoreYtdlp(snapshot)
+    suspend fun resetArguments(): DownloaderArgumentsSnapshot = settingsTab.resetArgs()
+    suspend fun restoreArguments(snapshot: DownloaderArgumentsSnapshot) = settingsTab.restoreArgs(snapshot)
 
-    fun setAudioFormat(value: AudioFormat) {
-        viewModelScope.launch { settingsTab.setAudioFormat(value) }
-    }
 
-    fun setVideoFormat(value: VideoFormat) {
-        viewModelScope.launch { settingsTab.setVideoFormat(value) }
-    }
-
-    fun setVideoComp(value: Boolean) {
-        viewModelScope.launch { settingsTab.setVideoComp(value) }
-    }
-
-    fun setExternalDownloaders(value: ExternalDownloaders) {
-        viewModelScope.launch { settingsTab.setExternalDownloader(value) }
-    }
-
-    fun setPlaylistState(value: Boolean) {
-        viewModelScope.launch { settingsTab.setPlaylistStatus(value) }
-    }
-
-    fun setEmbedThumbnail(value: Boolean) {
-        viewModelScope.launch { settingsTab.setEmbedThumbnail(value) }
-    }
-
-    fun setHistory(value: Boolean) {
-        viewModelScope.launch { settingsTab.setHistory(value) }
-    }
-
-    fun setQuickJS(value: Boolean) {
-        viewModelScope.launch { settingsTab.setQuickJS(value) }
-    }
-
-    fun setFingerprint(value: Boolean) {
-        viewModelScope.launch { settingsTab.setFingerprinting(value) }
-    }
-
-    fun setYtdlpDetails(value: Boolean) {
-        viewModelScope.launch { settingsTab.setYtdlpDetails(value) }
-    }
-
-    fun setSponsorBlock(value: Boolean) {
-        viewModelScope.launch { settingsTab.setSponsorBlock(value) }
-    }
-
-    fun setSponsorBlockCategories(value: Set<String>) {
-        viewModelScope.launch { settingsTab.setSponsorBlockCategories(value) }
-    }
-
-    fun setDownloaderBellState(value: Boolean) {
-        viewModelScope.launch { settingsTab.setDownloaderBellState(value) }
-    }
-
-    fun setWifi(value: Connectivity) {
-        viewModelScope.launch { settingsTab.setWifi(value) }
-    }
-
-    fun setIpvConnection(value: IpvConnection) {
-        viewModelScope.launch { settingsTab.setIpvConnection(value) }
-    }
-
-    fun setFragRetries(value: Int) {
-        viewModelScope.launch { settingsTab.setFragRetries(value) }
-    }
-
-    fun setRetries(value: Int) {
-        viewModelScope.launch { settingsTab.setRetries(value) }
-    }
-
-    fun setQuickDownloads(value: Boolean) {
-        viewModelScope.launch { settingsTab.setQuickDownloads(value) }
-    }
-
-    suspend fun resetDownloaderSettings(): DownloaderSettingsSnapshot {
-        return settingsTab.resetYtdlp()
-    }
-
-    suspend fun restoreDownloaderSettings(snapshot: DownloaderSettingsSnapshot) {
-        settingsTab.restoreYtdlp(snapshot)
-    }
-
-    suspend fun resetArguments(): DownloaderArgumentsSnapshot {
-        return settingsTab.resetArgs()
-    }
-
-    suspend fun restoreArguments(snapshot: DownloaderArgumentsSnapshot) {
-        settingsTab.restoreArgs(snapshot)
-    }
-
-    fun setQuickFormat(value: QuickDownloadFormats) {
-        viewModelScope.launch { settingsTab.setQuickFormat(value) }
-    }
-
-    fun setQuickVideo(value: QuickVideoQuality) {
-        viewModelScope.launch { settingsTab.setQuickVideo(value) }
-    }
-
-    fun setQuickAudio(value: QuickAudioQuality) {
-        viewModelScope.launch { settingsTab.setQuickAudio(value) }
-    }
-
-    fun setSeqFormat(value: SeqFormat) {
-        viewModelScope.launch { settingsTab.setSeqFormat(value) }
-    }
-
-    fun setSeqAudio(value: SeqAudioQuality) {
-        viewModelScope.launch { settingsTab.setSeqAudio(value) }
-    }
-
-    fun setSeqVideo(value: SeqVideoQuality) {
-        viewModelScope.launch { settingsTab.setSeqVideo(value) }
-    }
 
     private val isUpdatingYtdlp = AtomicBoolean(false)
     private val _isCheckingForUpdate = MutableStateFlow(false)

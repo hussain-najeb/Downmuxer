@@ -47,15 +47,16 @@ import org.foss.fermux.ytdlp.logic.oneTimeDownloader.VideoFormat
 fun DownloaderArgs(navController: NavController) {
     val downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel()
 
-    val playlist by downloaderSettingsViewModel.playlistState.collectAsStateWithLifecycle()
-    val sleepRequest by downloaderSettingsViewModel.sleepRequest.collectAsStateWithLifecycle()
-    val thumbnail by downloaderSettingsViewModel.embedThumbnail.collectAsStateWithLifecycle()
-    val videoFormats by downloaderSettingsViewModel.videoFormats.collectAsStateWithLifecycle()
-    val audioFormats by downloaderSettingsViewModel.audioFormats.collectAsStateWithLifecycle()
-    val thumbnailFormat by downloaderSettingsViewModel.thumbnailFormat.collectAsStateWithLifecycle()
-    val videoComp by downloaderSettingsViewModel.videoComp.collectAsStateWithLifecycle()
-    val retries by downloaderSettingsViewModel.retries.collectAsStateWithLifecycle()
-    val fragRetries by downloaderSettingsViewModel.fragRetries.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val playlist = settings.playlistStatus
+    val sleepRequest = settings.sleepRequest
+    val thumbnail = settings.embedThumbnail
+    val videoFormats = settings.videoFormat
+    val audioFormats = settings.audioFormat
+    val thumbnailFormat = settings.thumbnailFormat
+    val videoComp = settings.videoComp
+    val retries = settings.retries
+    val fragRetries = settings.fragRetries
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()

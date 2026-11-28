@@ -50,15 +50,16 @@ class DownloaderSettingsTest {
         setting.setSleepRequest(1)
         setting.setDownloaderBellState(false)
 
-        assertFalse(setting.playlistStatus.first())
-        assertEquals(categories, setting.sponsorBlockCategories.first())
-        assertFalse(setting.sponsorBlock.first())
-        assertFalse(setting.ytdlpDetails.first())
-        assertFalse(setting.fingerprinting.first())
-        assertFalse(setting.quickJS.first())
-        assertFalse(setting.embedThumbnail.first())
-        assertEquals(1, setting.sleepRequest.first())
-        assertFalse(setting.downloaderBellState.first())
+        val current = setting.settings.first()
+        assertFalse(current.playlistStatus)
+        assertEquals(categories, current.sponsorBlockCategories)
+        assertFalse(current.sponsorBlock)
+        assertFalse(current.ytdlpDetails)
+        assertFalse(current.fingerprinting)
+        assertFalse(current.quickJS)
+        assertFalse(current.embedThumbnail)
+        assertEquals(1, current.sleepRequest)
+        assertFalse(current.downloaderBellState)
     }
 
     @ParameterizedTest
@@ -67,9 +68,10 @@ class DownloaderSettingsTest {
         val setting = newFixture().repositoryOfTheProdCode
 
         setting.setExternalDownloader(externalDownloaders)
-        assertEquals(externalDownloaders, setting.externalDownloaders.first())
+        val current = setting.settings.first()
+        assertEquals(externalDownloaders, current.externalDownloaders)
 
-        assertEquals(Aria2NextMode.Disabled, setting.aria2NextMode.first())
+        assertEquals(Aria2NextMode.Disabled, current.aria2NextMode)
 
     }
 
@@ -81,12 +83,13 @@ class DownloaderSettingsTest {
         setting.setExternalDownloader(ExternalDownloaders.FFmpegAsExternal)
         setting.setAria2NextMode(aria2cMode)
 
-        assertEquals(aria2cMode, setting.aria2NextMode.first())
+        val current = setting.settings.first()
+        assertEquals(aria2cMode, current.aria2NextMode)
 
         val externalDownloaderTests =
             if (aria2cMode == Aria2NextMode.Disabled) ExternalDownloaders.FFmpegAsExternal else ExternalDownloaders.Disabled
 
-        assertEquals(externalDownloaderTests, setting.externalDownloaders.first())
+        assertEquals(externalDownloaderTests, current.externalDownloaders)
     }
 
     @Test
@@ -108,17 +111,18 @@ class DownloaderSettingsTest {
         setting.resetYtdlp()
 
 
-        assertFalse(setting.downloaderBellState.first())
-        assertEquals(0, setting.sleepRequest.first())
-        assertEquals(Aria2NextMode.Disabled, setting.aria2NextMode.first())
-        assertEquals(ExternalDownloaders.YtdlpNativeDownloader, setting.externalDownloaders.first())
-        assertTrue(setting.ytdlpDetails.first())
-        assertTrue(setting.embedThumbnail.first())
-        assertFalse(setting.playlistStatus.first())
-        assertTrue(setting.sponsorBlock.first())
-        assertEquals(DEFAULT_SPONSOR_BLOCK_CATEGORIES, setting.sponsorBlockCategories.first())
-        assertTrue(setting.quickJS.first())
-        assertTrue(setting.fingerprinting.first())
+        val current = setting.settings.first()
+        assertFalse(current.downloaderBellState)
+        assertEquals(0, current.sleepRequest)
+        assertEquals(Aria2NextMode.Disabled, current.aria2NextMode)
+        assertEquals(ExternalDownloaders.YtdlpNativeDownloader, current.externalDownloaders)
+        assertTrue(current.ytdlpDetails)
+        assertTrue(current.embedThumbnail)
+        assertFalse(current.playlistStatus)
+        assertTrue(current.sponsorBlock)
+        assertEquals(DEFAULT_SPONSOR_BLOCK_CATEGORIES, current.sponsorBlockCategories)
+        assertTrue(current.quickJS)
+        assertTrue(current.fingerprinting)
     }
 
     @Test
@@ -140,19 +144,20 @@ class DownloaderSettingsTest {
         val snapshot = setting.resetYtdlp()
         setting.restoreYtdlp(snapshot)
 
-        assertEquals(10, setting.sleepRequest.first())
-        assertEquals(Aria2NextMode.EdgeCaseOnly, setting.aria2NextMode.first())
-        assertEquals(ExternalDownloaders.Disabled, setting.externalDownloaders.first())
-        assertFalse(setting.ytdlpDetails.first())
-        assertFalse(setting.embedThumbnail.first())
-        assertTrue(setting.playlistStatus.first())
-        assertFalse(setting.sponsorBlock.first())
-        assertEquals(categories, setting.sponsorBlockCategories.first())
-        assertFalse(setting.quickJS.first())
-        assertFalse(setting.fingerprinting.first())
+        val current = setting.settings.first()
+        assertEquals(10, current.sleepRequest)
+        assertEquals(Aria2NextMode.EdgeCaseOnly, current.aria2NextMode)
+        assertEquals(ExternalDownloaders.Disabled, current.externalDownloaders)
+        assertFalse(current.ytdlpDetails)
+        assertFalse(current.embedThumbnail)
+        assertTrue(current.playlistStatus)
+        assertFalse(current.sponsorBlock)
+        assertEquals(categories, current.sponsorBlockCategories)
+        assertFalse(current.quickJS)
+        assertFalse(current.fingerprinting)
         assertEquals(
             Connectivity.Wifi,
-            setting.wifi.first()
+            current.wifi
         )
     }
 
@@ -163,7 +168,7 @@ class DownloaderSettingsTest {
         setting.setAria2NextMode(Aria2NextMode.EdgeCaseOnly)
         setting.setExternalDownloader(ExternalDownloaders.Disabled)
 
-        assertEquals(Aria2NextMode.EdgeCaseOnly, setting.aria2NextMode.first())
+        assertEquals(Aria2NextMode.EdgeCaseOnly, setting.settings.first().aria2NextMode)
     }
 
 

@@ -46,7 +46,8 @@ fun FinishedDownloadCard(
     settingsViewModel: DownloaderSettingsViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
 ) {
 
-    val showYtdlpDetails by settingsViewModel.ytdlpDetails.collectAsStateWithLifecycle()
+    val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+    val showYtdlpDetails = settings.ytdlpDetails
     val task = progress != null && progress >= 100
 
     LaunchedEffect(task) {

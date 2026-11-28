@@ -5,41 +5,15 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import org.foss.fermux.settings.logic.DownloaderArgsClass
 import org.foss.fermux.ytdlp.logic.oneTimeDownloader.*
 
 
 interface DownloaderSettingsRepo {
 
-    val downloaderBellState: Flow<Boolean>
-    val sleepRequest: Flow<Int>
-    val embedThumbnail: Flow<Boolean>
-    val quickJS: Flow<Boolean>
-    val fingerprinting: Flow<Boolean>
-    val aria2NextMode: Flow<Aria2NextMode>
-    val thumbnailFormat: Flow<ThumbnailFormat>
-    val audioFormat: Flow<AudioFormat>
-    val videoFormat: Flow<VideoFormat>
-    val videoComp: Flow<Boolean>
-    val externalDownloaders: Flow<ExternalDownloaders>
-    val ytdlpDetails: Flow<Boolean>
-    val sponsorBlock: Flow<Boolean>
-    val sponsorBlockCategories: Flow<Set<String>>
-    val playlistStatus: Flow<Boolean>
-    val history: Flow<Boolean>
-    val upToDate: Flow<Boolean>
-    val ytdlpChannel: Flow<YtdlpChannel>
-    val wifi: Flow<Connectivity>
-    val fragRetries: Flow<Int>
-    val retries: Flow<Int>
-    val quickDownloads: Flow<Boolean>
-    val ipvConnection: Flow<IpvConnection>
-    val quickFormat: Flow<QuickDownloadFormats>
-    val quickVideo: Flow<QuickVideoQuality>
-    val quickAudio: Flow<QuickAudioQuality>
-    val seqFormat: Flow<SeqFormat>
-    val seqAudio: Flow<SeqAudioQuality>
-    val seqVideo: Flow<SeqVideoQuality>
+    val settings: Flow<DownloaderArgsClass>
 
     suspend fun setDownloaderBellState(value: Boolean)
     suspend fun setSleepRequest(value: Int)
@@ -149,136 +123,58 @@ class DataStoreDownloaderSettings(private val settingStore: DataStore<Preference
 
     constructor(context: Context) : this(context.dataStore)
 
-    override val downloaderBellState: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[DOWNLOADER_BELL_STATE] ?: false }
-    override val sleepRequest: Flow<Int> = settingStore.data.map { preferences -> preferences[SLEEP_REQUEST_KEY] ?: 0 }
-    override val fragRetries: Flow<Int> = settingStore.data.map { preferences -> preferences[FRAG_RETRIES] ?: 10 }
-    override val retries: Flow<Int> = settingStore.data.map { preferences -> preferences[RETRIES] ?: 10 }
-    override val embedThumbnail: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[EMBED_THUMBNAIL] ?: true }
-    override val quickJS: Flow<Boolean> = settingStore.data.map { preferences -> preferences[QUICK_JS] ?: true }
-    override val fingerprinting: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[FINGERPRINT] ?: true }
-    override val aria2NextMode: Flow<Aria2NextMode> = settingStore.data.map { preferences ->
-        preferences[ARIA2_MODE_KEY]
-            ?.let { runCatching { Aria2NextMode.valueOf(it) }.getOrNull() }
-            ?: Aria2NextMode.Disabled
-    }
-    override val thumbnailFormat: Flow<ThumbnailFormat> = settingStore.data.map { preferences ->
-        preferences[THUMBNAIL_FORMATS]
-            ?.let { runCatching { ThumbnailFormat.valueOf(it) }.getOrNull() }
-            ?: ThumbnailFormat.Png
+    private val defaults = DownloaderArgsClass()
+
+    private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
+        settingStore.edit { it[key] = value }
     }
 
-    override val audioFormat: Flow<AudioFormat> = settingStore.data.map { preferences ->
-        preferences[AUDIO_FORMATS]
-            ?.let { runCatching { AudioFormat.valueOf(it) }.getOrNull() }
-            ?: AudioFormat.Mp3Format
+    private suspend fun setEnum(key: Preferences.Key<String>, value: Enum<*>) {
+        settingStore.edit { it[key] = value.name }
     }
+    private inline fun <reified T: Enum<T>> Preferences.getEnum(
+        key: Preferences.Key<String>,
+        defaults: T
+    ): T = this[key]?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: defaults
 
-    override val videoFormat: Flow<VideoFormat> = settingStore.data.map { preferences ->
-        preferences[VIDEO_FORMATS]
-            ?.let { runCatching { VideoFormat.valueOf(it) }.getOrNull() }
-            ?: VideoFormat.Mp4Format
-    }
+    override val settings: Flow<DownloaderArgsClass> = settingStore.data.map { prefs ->
+        DownloaderArgsClass(
+            downloaderBellState = prefs[DOWNLOADER_BELL_STATE] ?: defaults.downloaderBellState,
+            sleepRequest = prefs[SLEEP_REQUEST_KEY] ?: defaults.sleepRequest,
+            fragRetries = prefs[FRAG_RETRIES] ?: defaults.fragRetries,
+            retries = prefs[RETRIES] ?: defaults.retries,
+            embedThumbnail = prefs[EMBED_THUMBNAIL] ?: defaults.embedThumbnail,
+            quickJS = prefs[QUICK_JS] ?: defaults.quickJS,
+            fingerprinting = prefs[FINGERPRINT] ?: defaults.fingerprinting,
+            aria2NextMode = prefs.getEnum(ARIA2_MODE_KEY, defaults.aria2NextMode),
+            thumbnailFormat = prefs.getEnum(THUMBNAIL_FORMATS, defaults.thumbnailFormat),
+            audioFormat = prefs.getEnum(AUDIO_FORMATS, defaults.audioFormat),
+            videoFormat = prefs.getEnum(VIDEO_FORMATS, defaults.videoFormat),
+            videoComp = prefs[VIDEO_COMP] ?: defaults.videoComp,
+            externalDownloaders = prefs.getEnum(EXTERNAL_DOWNLOADER, defaults.externalDownloaders),
+            history = prefs[HISTORY] ?: defaults.history,
+            ytdlpDetails = prefs[DOWNLOADING_DETAILS] ?: defaults.ytdlpDetails,
+            sponsorBlock = prefs[SPONSOR_BLOCK_IMPLEMENTATION] ?: defaults.sponsorBlock,
+            playlistStatus = prefs[PLAYLIST_STATUS] ?: defaults.playlistStatus,
+            sponsorBlockCategories = prefs[SPONSOR_BLOCK_CATEGORIES] ?: defaults.sponsorBlockCategories,
+            upToDate = prefs[UP_TO_DATE] ?: defaults.upToDate,
+            ytdlpChannel = prefs.getEnum(YTDLP_CHANNEL, defaults.ytdlpChannel),
+            wifi = prefs.getEnum(WIFI, defaults.wifi),
+            ipvConnection = prefs.getEnum(IPV, defaults.ipvConnection),
+            quickDownloads = prefs[QUICK_DOWNLOADS] ?: defaults.quickDownloads,
+            quickFormat = prefs.getEnum(QUICK_DOWNLOADS_FORMAT, defaults.quickFormat),
+            quickVideo = prefs.getEnum(QUICK_DOWNLOADS_VIDEO, defaults.quickVideo),
+            quickAudio = prefs.getEnum(QUICK_DOWNLOADS_AUDIO, defaults.quickAudio),
+            seqFormat = prefs.getEnum(SEQ_FORMAT, defaults.seqFormat),
+            seqAudio = prefs.getEnum(SEQ_AUDIO, defaults.seqAudio),
+            seqVideo = prefs.getEnum(SEQ_VIDEO, defaults.seqVideo),
+        )
+    }.distinctUntilChanged()
 
-    override val videoComp: Flow<Boolean> = settingStore.data.map { preferences ->
-        preferences[VIDEO_COMP] ?: false
-    }
-
-    override val externalDownloaders: Flow<ExternalDownloaders> = settingStore.data.map { preferences ->
-        preferences[EXTERNAL_DOWNLOADER]
-            ?.let { runCatching { ExternalDownloaders.valueOf(it) }.getOrNull() }
-            ?: ExternalDownloaders.YtdlpNativeDownloader
-    }
-    override val history: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[HISTORY] ?: true }
-    override val ytdlpDetails: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[DOWNLOADING_DETAILS] ?: true }
-    override val sponsorBlock: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[SPONSOR_BLOCK_IMPLEMENTATION] ?: true }
-    override val playlistStatus: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[PLAYLIST_STATUS] ?: false }
-    override val sponsorBlockCategories: Flow<Set<String>> = settingStore.data.map { preferences ->
-        preferences[SPONSOR_BLOCK_CATEGORIES] ?: DEFAULT_SPONSOR_BLOCK_CATEGORIES
-    }
-
-    override val upToDate: Flow<Boolean> = settingStore.data.map { preferences ->
-        preferences[UP_TO_DATE] ?: false
-    }
-
-    override val ytdlpChannel: Flow<YtdlpChannel> = settingStore.data.map { preferences ->
-        preferences[YTDLP_CHANNEL]
-            ?.let { runCatching { YtdlpChannel.valueOf(it) }.getOrNull() }
-            ?: YtdlpChannel.Nightly
-    }
-
-    override val wifi: Flow<Connectivity> = settingStore.data.map { preferences ->
-        preferences[WIFI]
-            ?.let { runCatching { Connectivity.valueOf(it) }.getOrNull() }
-            ?: Connectivity.Any
-    }
-
-    override val ipvConnection: Flow<IpvConnection> = settingStore.data.map { preferences ->
-        preferences[IPV]
-            ?.let { runCatching { IpvConnection.valueOf(it) }.getOrNull() }
-            ?: IpvConnection.Disabled
-    }
-
-    override val quickDownloads: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[QUICK_DOWNLOADS] ?: true }
-
-    override val quickFormat: Flow<QuickDownloadFormats> = settingStore.data.map { preferences ->
-        preferences[QUICK_DOWNLOADS_FORMAT]
-            ?.let { runCatching { QuickDownloadFormats.valueOf(it) }.getOrNull() }
-            ?: QuickDownloadFormats.QuickVideo
-    }
-
-    override val quickVideo: Flow<QuickVideoQuality> = settingStore.data.map { preferences ->
-        preferences[QUICK_DOWNLOADS_VIDEO]
-            ?.let { runCatching { QuickVideoQuality.valueOf(it) }.getOrNull() }
-            ?: QuickVideoQuality.HD1080
-    }
-
-    override val quickAudio: Flow<QuickAudioQuality> = settingStore.data.map { preferences ->
-        preferences[QUICK_DOWNLOADS_AUDIO]
-            ?.let { runCatching { QuickAudioQuality.valueOf(it) }.getOrNull() }
-            ?: QuickAudioQuality.Best
-    }
-
-    override val seqFormat: Flow<SeqFormat> = settingStore.data.map { preferences ->
-        preferences[SEQ_FORMAT]
-            ?.let { runCatching { SeqFormat.valueOf(it) }.getOrNull() }
-            ?: SeqFormat.SeqVideo
-    }
-
-    override val seqAudio: Flow<SeqAudioQuality> = settingStore.data.map { preferences ->
-        preferences[SEQ_AUDIO]
-            ?.let { runCatching { SeqAudioQuality.valueOf(it) }.getOrNull() }
-            ?: SeqAudioQuality.Best
-    }
-
-    override val seqVideo: Flow<SeqVideoQuality> = settingStore.data.map { preferences ->
-        preferences[SEQ_VIDEO]
-            ?.let { runCatching { SeqVideoQuality.valueOf(it) }.getOrNull() }
-            ?: SeqVideoQuality.HD720
-    }
-
-    override suspend fun setDownloaderBellState(value: Boolean) {
-        settingStore.edit { preferences -> preferences[DOWNLOADER_BELL_STATE] = value }
-    }
-
-    override suspend fun setSleepRequest(value: Int) {
-        settingStore.edit { preferences -> preferences[SLEEP_REQUEST_KEY] = value }
-    }
-
-    override suspend fun setFragRetries(value: Int) {
-        settingStore.edit { preferences -> preferences[FRAG_RETRIES] = value }
-    }
-
-    override suspend fun setRetries(value: Int) {
-        settingStore.edit { preferences -> preferences[RETRIES] = value }
-    }
+    override suspend fun setDownloaderBellState(value: Boolean) = set(DOWNLOADER_BELL_STATE, value)
+    override suspend fun setSleepRequest(value: Int) = set(SLEEP_REQUEST_KEY, value)
+    override suspend fun setFragRetries(value: Int) = set(FRAG_RETRIES, value)
+    override suspend fun setRetries(value: Int) = set(RETRIES, value)
 
     override suspend fun setAria2NextMode(value: Aria2NextMode) {
         settingStore.edit { preferences ->
@@ -289,29 +185,10 @@ class DataStoreDownloaderSettings(private val settingStore: DataStore<Preference
         }
     }
 
-    override suspend fun setThumbnail(value: ThumbnailFormat) {
-        settingStore.edit { preferences ->
-            preferences[THUMBNAIL_FORMATS] = value.name
-        }
-    }
-
-    override suspend fun setAudioFormat(value: AudioFormat) {
-        settingStore.edit { preferences ->
-            preferences[AUDIO_FORMATS] = value.name
-        }
-    }
-
-    override suspend fun setVideoFormat(value: VideoFormat) {
-        settingStore.edit { preferences ->
-            preferences[VIDEO_FORMATS] = value.name
-        }
-    }
-
-    override suspend fun setVideoComp(value: Boolean) {
-        settingStore.edit { preferences ->
-            preferences[VIDEO_COMP] = value
-        }
-    }
+    override suspend fun setThumbnail(value: ThumbnailFormat) = setEnum(THUMBNAIL_FORMATS, value)
+    override suspend fun setAudioFormat(value: AudioFormat) = setEnum(AUDIO_FORMATS, value)
+    override suspend fun setVideoFormat(value: VideoFormat) = setEnum(VIDEO_FORMATS, value)
+    override suspend fun setVideoComp(value: Boolean) = set(VIDEO_COMP, value)
 
     override suspend fun setExternalDownloader(value: ExternalDownloaders) {
         settingStore.edit { preferences ->
@@ -322,81 +199,25 @@ class DataStoreDownloaderSettings(private val settingStore: DataStore<Preference
         }
     }
 
-    override suspend fun setQuickJS(value: Boolean) {
-        settingStore.edit { preferences -> preferences[QUICK_JS] = value }
-    }
-
-    override suspend fun setFingerprinting(value: Boolean) {
-        settingStore.edit { preferences -> preferences[FINGERPRINT] = value }
-    }
-
-    override suspend fun setEmbedThumbnail(value: Boolean) {
-        settingStore.edit { preferences -> preferences[EMBED_THUMBNAIL] = value }
-    }
-
-    override suspend fun setHistory(value: Boolean) {
-        settingStore.edit { preferences -> preferences[HISTORY] = value }
-    }
-
-    override suspend fun setPlaylistStatus(value: Boolean) {
-        settingStore.edit { preferences -> preferences[PLAYLIST_STATUS] = value }
-    }
-
-    override suspend fun setYtdlpDetails(value: Boolean) {
-        settingStore.edit { preferences -> preferences[DOWNLOADING_DETAILS] = value }
-    }
-
-    override suspend fun setSponsorBlock(value: Boolean) {
-        settingStore.edit { preferences -> preferences[SPONSOR_BLOCK_IMPLEMENTATION] = value }
-    }
-
-    override suspend fun setSponsorBlockCategories(value: Set<String>) {
-        settingStore.edit { preferences -> preferences[SPONSOR_BLOCK_CATEGORIES] = value }
-    }
-
-    override suspend fun setUpToDate(value: Boolean) {
-        settingStore.edit { preferences -> preferences[UP_TO_DATE] = value }
-    }
-
-    override suspend fun setYtdlpChannel(value: YtdlpChannel) {
-        settingStore.edit { preferences -> preferences[YTDLP_CHANNEL] = value.name }
-    }
-
-    override suspend fun setWifi(value: Connectivity) {
-        settingStore.edit { preferences -> preferences[WIFI] = value.name }
-    }
-
-    override suspend fun setIpvConnection(value: IpvConnection) {
-        settingStore.edit { preferences -> preferences[IPV] = value.name }
-    }
-
-    override suspend fun setQuickDownloads(value: Boolean) {
-        settingStore.edit { preferences -> preferences[QUICK_DOWNLOADS] = value }
-    }
-
-    override suspend fun setQuickAudio(value: QuickAudioQuality) {
-        settingStore.edit { preferences -> preferences[QUICK_DOWNLOADS_AUDIO] = value.name }
-    }
-
-    override suspend fun setSeqFormat(value: SeqFormat) {
-        settingStore.edit { preferences -> preferences[SEQ_FORMAT] = value.name }
-    }
-
-    override suspend fun setSeqVideo(value: SeqVideoQuality) {
-        settingStore.edit { preferences -> preferences[SEQ_VIDEO] = value.name }
-    }
-
-    override suspend fun setSeqAudio(value: SeqAudioQuality) {
-        settingStore.edit { preferences -> preferences[SEQ_AUDIO] = value.name }
-    }
-
-    override suspend fun setQuickVideo(value: QuickVideoQuality) {
-        settingStore.edit { preferences -> preferences[QUICK_DOWNLOADS_VIDEO] = value.name }
-    }
-
-    override suspend fun setQuickFormat(value: QuickDownloadFormats) {
-        settingStore.edit { preferences -> preferences[QUICK_DOWNLOADS_FORMAT] = value.name }
-    }
+    override suspend fun setQuickJS(value: Boolean) = set(QUICK_JS, value)
+    override suspend fun setFingerprinting(value: Boolean) = set(FINGERPRINT, value)
+    override suspend fun setEmbedThumbnail(value: Boolean) = set(EMBED_THUMBNAIL, value)
+    override suspend fun setHistory(value: Boolean) = set(HISTORY, value)
+    override suspend fun setPlaylistStatus(value: Boolean) = set(PLAYLIST_STATUS, value)
+    override suspend fun setYtdlpDetails(value: Boolean) = set(DOWNLOADING_DETAILS, value)
+    override suspend fun setSponsorBlock(value: Boolean) = set(SPONSOR_BLOCK_IMPLEMENTATION, value)
+    override suspend fun setSponsorBlockCategories(value: Set<String>) = set(SPONSOR_BLOCK_CATEGORIES, value)
+    override suspend fun setUpToDate(value: Boolean) = set(UP_TO_DATE, value)
+    override suspend fun setYtdlpChannel(value: YtdlpChannel) = setEnum(YTDLP_CHANNEL, value)
+    override suspend fun setWifi(value: Connectivity) = setEnum(WIFI, value)
+    override suspend fun setIpvConnection(value: IpvConnection) = setEnum(IPV, value)
+    override suspend fun setQuickDownloads(value: Boolean) = set(QUICK_DOWNLOADS, value)
+    override suspend fun setQuickFormat(value: QuickDownloadFormats) = setEnum(QUICK_DOWNLOADS_FORMAT, value)
+    override suspend fun setQuickVideo(value: QuickVideoQuality) = setEnum(QUICK_DOWNLOADS_VIDEO, value)
+    override suspend fun setQuickAudio(value: QuickAudioQuality) = setEnum(QUICK_DOWNLOADS_AUDIO, value)
+    override suspend fun setSeqFormat(value: SeqFormat) = setEnum(SEQ_FORMAT, value)
+    override suspend fun setSeqVideo(value: SeqVideoQuality) = setEnum(SEQ_VIDEO, value)
+    override suspend fun setSeqAudio(value: SeqAudioQuality) = setEnum(SEQ_AUDIO, value)
 
     override suspend fun resetArgs(): DownloaderArgumentsSnapshot {
         lateinit var snapshot: DownloaderArgumentsSnapshot
@@ -438,7 +259,6 @@ class DataStoreDownloaderSettings(private val settingStore: DataStore<Preference
             preferences.restore(key = RETRIES, snapshot.retries)
         }
     }
-
 
     override suspend fun resetYtdlp(): DownloaderSettingsSnapshot {
         lateinit var snapshot: DownloaderSettingsSnapshot

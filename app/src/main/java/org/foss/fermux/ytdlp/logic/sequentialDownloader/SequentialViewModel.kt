@@ -48,8 +48,9 @@ class SequentialViewModel(
         downloaderJob = viewModelScope.launch {
             var requestedUrlBuilder: List<OneTimeWorkRequest> = emptyList()
             try {
-                val ytdlpDetails = settingsTab.ytdlpDetails.first()
-                val wifiConstraint = settingsTab.wifi.first().toWorkConstraints()
+                val settings = settingsTab.settings.first()
+                val ytdlpDetails = settings.ytdlpDetails
+                val wifiConstraint = settings.wifi.toWorkConstraints()
 
                 requestedUrlBuilder = urls.map { url ->
                     OneTimeWorkRequestBuilder<DownloadWorker>().addTag("destroy-all-workers")

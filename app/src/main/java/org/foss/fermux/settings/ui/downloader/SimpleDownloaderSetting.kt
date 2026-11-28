@@ -44,15 +44,14 @@ fun SimpleDownloaderPage(
     downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
 ) {
     // DataStore vals
-    val ytdlpDetails by downloaderSettingsViewModel.ytdlpDetails.collectAsStateWithLifecycle()
-    val history by downloaderSettingsViewModel.history.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val ytdlpDetails = settings.ytdlpDetails
+    val history = settings.history
+    val bellState = settings.downloaderBellState
+    val updateChannel = settings.ytdlpChannel
     val currentVersionName by downloaderSettingsViewModel.currentVersionName.collectAsStateWithLifecycle()
-    val bellState by downloaderSettingsViewModel.downloaderBellState.collectAsStateWithLifecycle()
     val isCheckingForUpdate by downloaderSettingsViewModel.isCheckingForUpdate.collectAsStateWithLifecycle()
     val ytdlpUpdateStatus by downloaderSettingsViewModel.ytdlpUpdateStatus.collectAsStateWithLifecycle()
-
-    // ModularSegmentedButtons vals
-    val updateChannel by downloaderSettingsViewModel.ytdlpChannel.collectAsStateWithLifecycle()
 
     // Miscellaneous vals/funs
     val snackbarHostState = remember { SnackbarHostState() }

@@ -126,7 +126,7 @@ fun FermuxAppMainScreen(
         composable(
             route = MainScreens.Downloader.route,
             deepLinks = listOf(navDeepLink { uriPattern = "fermux://downloader" })
-        ) { DownloadContent(navController) }
+        ) { DownloadContent(navController, settView) }
         composable(
             route = MainScreens.Converter.route,
             deepLinks = listOf(navDeepLink { uriPattern = "fermux://converter" })

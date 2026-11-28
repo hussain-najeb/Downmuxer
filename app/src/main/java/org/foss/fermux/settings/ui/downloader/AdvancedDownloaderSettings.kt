@@ -44,18 +44,18 @@ fun AdvancedDownloaderSettings(
     val context = LocalContext.current
 
     // DataStore vals
-    val sponsorBlock by downloaderSettingsViewModel.sponsorBlock.collectAsStateWithLifecycle()
-    val sponsorBlockCategories by downloaderSettingsViewModel.sponsorBlockCategories.collectAsStateWithLifecycle()
-    val quickJS by downloaderSettingsViewModel.quickJS.collectAsStateWithLifecycle()
-    val fingerprint by downloaderSettingsViewModel.fingerprint.collectAsStateWithLifecycle()
-    val quickDownloads by downloaderSettingsViewModel.quickDownloads.collectAsStateWithLifecycle()
-    // ModularSegmentedButtons vals
-    val aria2Mode by downloaderSettingsViewModel.aria2cMode.collectAsStateWithLifecycle()
-    val externalDownloaders by downloaderSettingsViewModel.externalDownloaders.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val sponsorBlock = settings.sponsorBlock
+    val sponsorBlockCategories = settings.sponsorBlockCategories
+    val quickJS = settings.quickJS
+    val fingerprint = settings.fingerprinting
+    val quickDownloads = settings.quickDownloads
+    val aria2Mode = settings.aria2NextMode
+    val externalDownloaders = settings.externalDownloaders
     val aria2cEnabled = externalDownloaders == ExternalDownloaders.Disabled
     val externalDownloadersEnabled = aria2Mode == Aria2NextMode.Disabled
-    val wifi by downloaderSettingsViewModel.wifi.collectAsStateWithLifecycle()
-    val ipv by downloaderSettingsViewModel.ipv.collectAsStateWithLifecycle()
+    val wifi = settings.wifi
+    val ipv = settings.ipvConnection
     // Miscellaneous vals/funs
     val scope = rememberCoroutineScope()
     val highlight = SpanStyle(color = FermuxColors.warmBlue, fontStyle = FontStyle.Italic)

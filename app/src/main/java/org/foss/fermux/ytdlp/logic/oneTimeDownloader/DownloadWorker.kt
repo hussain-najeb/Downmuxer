@@ -161,60 +161,20 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
         Log.d("DownloadWorker", "Started id=$taskId attempt=$runAttemptCount")
 
-        val settings = DataStoreDownloaderSettings(applicationContext)
-        val sponsorBlock = settings.sponsorBlock.first()
-        val showDetails = settings.ytdlpDetails.first()
-        val sponsorBlockCategories = settings.sponsorBlockCategories.first()
-        val sleepRequest = settings.sleepRequest.first()
-        val embedThumbnail = settings.embedThumbnail.first()
-        val playlistStatus = settings.playlistStatus.first()
-        val aria2cMode = settings.aria2NextMode.first()
-        val thumbnailFormat = settings.thumbnailFormat.first()
-        val audioFormat = settings.audioFormat.first()
-        val videoFormat = settings.videoFormat.first()
-        val videoComp = settings.videoComp.first()
-        val externalDownloaders = settings.externalDownloaders.first()
-        val quickJS = settings.quickJS.first()
-        val fingerprinting = settings.fingerprinting.first()
-        val fragRetry = settings.fragRetries.first()
-        val retries = settings.retries.first()
-        val history = settings.history.first()
-        val ipv = settings.ipvConnection.first()
-        val quickAudio = settings.quickAudio.first()
-        val quickVideo = settings.quickVideo.first()
-        val quickFormat = settings.quickFormat.first()
-        val seqFormat = settings.seqFormat.first()
-        val seqVideo = settings.seqVideo.first()
-        val seqAudio = settings.seqAudio.first()
+        val settings = DataStoreDownloaderSettings(applicationContext).settings.first()
 
         val sequentialUrl = inputData.getString(SEQUENTIAL_URL)
         val url = sequentialUrl
             ?: inputData.getString(URL)
             ?: return Result.failure()
-        val audioName = inputData.getString(AUDIO)
-        val videoName = inputData.getString(VIDEO)
-        val audio = audioName?.let(AudioQuality::valueOf)
-        val video = videoName?.let(VideoQuality::valueOf)
+        val audio = inputData.getString(AUDIO)?.let(AudioQuality::valueOf)
+        val video = inputData.getString(VIDEO)?.let(VideoQuality::valueOf)
 
-        val isSequentialDownload = sequentialUrl != null
-        val isQuickDownload =
-            !isSequentialDownload && audio == null && video == null
-
-        val selectedQuickAudio = quickAudio.takeIf {
-            isQuickDownload &&
-                 quickFormat == QuickDownloadFormats.QuickAudio
-        }
-        val selectedQuickVideo = quickVideo.takeIf {
-            isQuickDownload &&
-                 quickFormat == QuickDownloadFormats.QuickVideo
-        }
-        val selectedSeqVideo = seqVideo.takeIf {
-            isSequentialDownload &&
-                 seqFormat == SeqFormat.SeqVideo
-        }
-        val selectedSeqAudio = seqAudio.takeIf {
-            isSequentialDownload &&
-                 seqFormat == SeqFormat.SeqAudio
+        val mode = when {
+            sequentialUrl != null -> DownloadMode.Sequential
+            audio != null -> DownloadMode.ManualAudio(audio)
+            video != null -> DownloadMode.ManualVideo(video)
+            else -> DownloadMode.Quick
         }
 
         var lastProgressUpdateAt = 0L
@@ -225,31 +185,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 context = applicationContext,
                 url = url,
                 taskId = taskId,
-                aria2Mode = aria2cMode,
-                audioFormats = audioFormat,
-                videoFormats = videoFormat,
-                videoComp = videoComp,
-                thumbnail = thumbnailFormat,
-                externalDownloaders = externalDownloaders,
-                quickJs = quickJS,
-                fingerprinting = fingerprinting,
-                audioQuality = audio,
-                embedThumbnail = embedThumbnail,
-                playlistStatus = playlistStatus,
-                videoQuality = video,
-                ipv = ipv,
-                showDetails = showDetails,
-                sponsorBlock = sponsorBlock,
-                sponsorBlockCategories = sponsorBlockCategories,
-                fragRetry = fragRetry,
-                retries = retries,
-                sleepRequest = sleepRequest,
-                quickDownloadFormats = quickFormat,
-                quickAudioQuality = selectedQuickAudio,
-                quickVideoQuality = selectedQuickVideo,
-                seqFormat = seqFormat,
-                seqVideo = selectedSeqVideo,
-                seqAudio = selectedSeqAudio,
+                settings = settings,
+                mode = mode,
                 onUpdate = { progress, line ->
 
                     if (isStopped || !workerJob.isActive) {
@@ -291,7 +228,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             )
             Log.d("DownloadWorker", "Succeeded id=$taskId")
 
-            historyRegistration(capturedMetadataJson, history, downloaderInstance)
+            historyRegistration(capturedMetadataJson, settings.history, downloaderInstance)
 
             capturedMetadataJson?.let {
                 Result.success(workDataOf("metadataJson" to it))

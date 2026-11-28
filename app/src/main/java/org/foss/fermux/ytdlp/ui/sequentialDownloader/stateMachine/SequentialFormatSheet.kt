@@ -16,7 +16,8 @@ import org.foss.fermux.ytdlp.logic.oneTimeDownloader.SeqVideoQuality
 
 @Composable
 fun SeqVideoButtons(downloaderSettingsViewModel: DownloaderSettingsViewModel) {
-    val video by downloaderSettingsViewModel.seqVideo.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val video = settings.seqVideo
     val options = listOf(
         "4K" to SeqVideoQuality.UHD4K,
         "1440p" to SeqVideoQuality.Q1440,
@@ -50,7 +51,8 @@ fun SeqVideoButtons(downloaderSettingsViewModel: DownloaderSettingsViewModel) {
 
 @Composable
 fun SeqAudioButtons(downloaderSettingsViewModel: DownloaderSettingsViewModel) {
-    val audio by downloaderSettingsViewModel.seqAudio.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val audio = settings.seqAudio
     val options = listOf(
         "Best" to SeqAudioQuality.Best,
         "High" to SeqAudioQuality.High,

@@ -27,7 +27,8 @@ fun SequentialModalSheet(
     onDismissRequest: () -> Unit,
     downloaderSettingsViewModel: DownloaderSettingsViewModel
 ) {
-    val format by downloaderSettingsViewModel.seqFormat.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val format = settings.seqFormat
 
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,

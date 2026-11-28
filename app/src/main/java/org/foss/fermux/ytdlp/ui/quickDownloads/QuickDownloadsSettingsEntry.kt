@@ -23,7 +23,8 @@ import org.foss.fermux.ytdlp.logic.oneTimeDownloader.QuickVideoQuality
 fun QuickDownloadSettingQuality(
     downloaderSettingsViewModel: DownloaderSettingsViewModel
 ) {
-    val formatPick by downloaderSettingsViewModel.quickFormat.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val formatPick = settings.quickFormat
     val spatialSpec = MaterialTheme.motionScheme
 
     Column(
@@ -74,7 +75,8 @@ fun QuickDownloadSettingQuality(
 fun QuickVideo(
     downloaderSettingsViewModel: DownloaderSettingsViewModel
 ) {
-    val video by downloaderSettingsViewModel.quickVideo.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val video = settings.quickVideo
     ModularSegmentedButtons(
         optionsList = listOf(
             QuickVideoQuality.HD1080 to "1080",
@@ -93,7 +95,8 @@ fun QuickVideo(
 fun QuickAudio(
     downloaderSettingsViewModel: DownloaderSettingsViewModel
 ) {
-    val audio by downloaderSettingsViewModel.quickAudio.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val audio = settings.quickAudio
     ModularSegmentedButtons(
         optionsList = listOf(
             QuickAudioQuality.Best to "Best",

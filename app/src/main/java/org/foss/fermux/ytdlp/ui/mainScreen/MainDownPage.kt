@@ -56,11 +56,12 @@ import org.foss.fermux.ytdlp.ui.mainScreen.downloaderStates.DownloaderCards
 @Composable
 fun DownloadContent(
     navController: NavController,
+    downloaderSettings: DownloaderSettingsViewModel,
     downloaderViewModel: DownloaderViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
 ) {
-    val downloaderSettings: DownloaderSettingsViewModel = viewModel()
-    val videoConversionWarning by downloaderSettings.videoComp.collectAsStateWithLifecycle()
-    val upToDate by downloaderSettings.upToDate.collectAsStateWithLifecycle()
+    val settings by downloaderSettings.settings.collectAsStateWithLifecycle()
+    val videoConversionWarning = settings.videoComp
+    val upToDate = settings.upToDate
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 

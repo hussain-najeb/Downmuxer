@@ -56,7 +56,8 @@ fun HomeScreen(
     val scroll = rememberScrollState()
 
     val enabled = downloaderViewModel.state is DownloadStatus.Idle || downloaderViewModel.state is DownloadStatus.Error
-    val quickDownloads by downloaderSettingsViewModel.quickDownloads.collectAsStateWithLifecycle()
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val quickDownloads = settings.quickDownloads
     val speed = (downloaderViewModel.state as? DownloadStatus.Downloading)?.downloadProgress ?: 0f
     val iconRotate by animateFloatAsState(
         targetValue = speed,

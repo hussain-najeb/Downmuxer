@@ -94,9 +94,10 @@ class DownloaderViewModel : ViewModel() {
         downloaderJob = viewModelScope.launch {
             var requestedId: UUID? = null
             try {
-                val ytdlpDetails = settingsTab.ytdlpDetails.first()
+                val settings = settingsTab.settings.first()
+                val ytdlpDetails = settings.ytdlpDetails
                 showYtdlpDetails = ytdlpDetails
-                val wifiConstraint = settingsTab.wifi.first().toWorkConstraints()
+                val wifiConstraint = settings.wifi.toWorkConstraints()
 
                 val requestedUrls = OneTimeWorkRequestBuilder<DownloadWorker>()
                     .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)

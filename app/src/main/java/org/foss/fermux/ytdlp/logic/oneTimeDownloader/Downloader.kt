@@ -2,6 +2,7 @@ package org.foss.fermux.ytdlp.logic.oneTimeDownloader
 
 import android.content.Context
 import android.os.Environment
+import org.foss.fermux.settings.logic.DownloaderArgsClass
 import org.foss.fermux.utils.CopiedFile
 import org.foss.youtube.next.YoutubeDLRequest
 import java.io.File
@@ -14,39 +15,38 @@ THEMOSTCOMPLETEYTDLPCLIENTINTHEWORLD
 
 suspend fun downloaderLogic(
     context: Context,
-    showDetails: Boolean,
-    aria2Mode: Aria2NextMode = Aria2NextMode.Always,
-    thumbnail: ThumbnailFormat = ThumbnailFormat.Png,
-    audioFormats: AudioFormat = AudioFormat.Mp3Format,
-    videoFormats: VideoFormat = VideoFormat.Mp4Format,
-    videoComp: Boolean,
-    externalDownloaders: ExternalDownloaders = ExternalDownloaders.Disabled,
     url: String,
     taskId: UUID,
-    sleepRequest: Int = 0,
-    playlistStatus: Boolean = false,
-    quickJs: Boolean = true,
-    fingerprinting: Boolean = true,
-    audioQuality: AudioQuality? = null,
-    videoQuality: VideoQuality? = null,
-    ipv: IpvConnection,
-    sponsorBlock: Boolean = true,
-    embedThumbnail: Boolean = true,
-    sponsorBlockCategories: Set<String> = emptySet(),
-    fragRetry: Int,
-    retries: Int,
-    quickDownloadFormats: QuickDownloadFormats = QuickDownloadFormats.QuickAudio,
-    quickAudioQuality: QuickAudioQuality? = null,
-    quickVideoQuality: QuickVideoQuality? = null,
-    seqVideo: SeqVideoQuality? = null,
-    seqAudio: SeqAudioQuality? = null,
-    seqFormat: SeqFormat = SeqFormat.SeqVideo,
+    settings: DownloaderArgsClass,
+    mode: DownloadMode,
     onUpdate: (Float, String) -> Unit
 ): List<CopiedFile> {
-
     val baseDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
     val downloadDir = File(baseDir, taskId.toString()).apply { mkdirs() }
     val outputPath = "${downloadDir.absolutePath}/%(title)s.%(ext)s"
+
+    val request = buildYtdlpRequest(
+        url = url,
+        outputPath = outputPath,
+        nativeLibDir = context.applicationInfo.nativeLibraryDir,
+        settings = settings,
+        mode = mode
+    )
+
+    try {
+        return execution(downloadDir, request, taskId, onUpdate, context)
+    } finally {
+        downloadDir.deleteRecursively()
+    }
+}
+
+fun buildYtdlpRequest(
+    url: String,
+    outputPath: String,
+    nativeLibDir: String,
+    settings: DownloaderArgsClass,
+    mode: DownloadMode
+): YoutubeDLRequest {
     val request = YoutubeDLRequest(url)
 
     request.addOption("--no-simulate")
@@ -56,42 +56,42 @@ suspend fun downloaderLogic(
     )
     request.addOption("--progress")
 
-    if (quickJs) {
+    if (settings.quickJS) {
         request.addOption(
             "--js-runtimes",
-            "quickjs:${context.applicationInfo.nativeLibraryDir}/libqjs-cli.so"
+            "quickjs:$nativeLibDir/libqjs-cli.so"
         )
     }
 
-    if (fingerprinting) {
+    if (settings.fingerprinting) {
         request.addOption("--impersonate", "chrome")
     }
 
-    when (ipv) {
+    when (settings.ipvConnection) {
         IpvConnection.Ipv6 -> request.addOption("--force-ipv6")
         IpvConnection.Ipv4 -> request.addOption("--force-ipv4")
         IpvConnection.Disabled -> Unit
     }
 
-    if (sleepRequest > 0) {
-        request.addOption("--sleep-requests", sleepRequest)
+    if (settings.sleepRequest > 0) {
+        request.addOption("--sleep-requests", settings.sleepRequest)
     }
 
-    if (fragRetry > 10) {
-        request.addOption("--fragment-retries", argument = fragRetry)
+    if (settings.fragRetries > 10) {
+        request.addOption("--fragment-retries", argument = settings.fragRetries)
     }
 
-    if (retries > 10) {
-        request.addOption("--retries", retries)
+    if (settings.retries > 10) {
+        request.addOption("--retries", settings.retries)
     }
 
-    if (sponsorBlock && sponsorBlockCategories.isNotEmpty()) {
-        request.addOption("--sponsorblock-remove", sponsorBlockCategories.joinToString(","))
+    if (settings.sponsorBlock && settings.sponsorBlockCategories.isNotEmpty()) {
+        request.addOption("--sponsorblock-remove", settings.sponsorBlockCategories.joinToString(","))
     }
 
-    val shouldUseAria2 = when (aria2Mode) {
+    val shouldUseAria2 = when (settings.aria2NextMode) {
         Aria2NextMode.Always -> true
-        Aria2NextMode.EdgeCaseOnly -> videoQuality != VideoQuality.HD1080
+        Aria2NextMode.EdgeCaseOnly -> (mode as? DownloadMode.ManualVideo)?.quality != VideoQuality.HD1080
         Aria2NextMode.Disabled -> false
     }
 
@@ -99,80 +99,80 @@ suspend fun downloaderLogic(
 
     if (shouldUseAria2) {
         request.addOption("--downloader", "libaria2c.so")
-        request.addOption(
-            "--external-downloader-args", aria2Argument
-        )
+        request.addOption("--external-downloader-args", aria2Argument)
     }
 
     when {
         shouldUseAria2 -> Unit
-        externalDownloaders == ExternalDownloaders.FFmpegAsExternal -> {
+        settings.externalDownloaders == ExternalDownloaders.FFmpegAsExternal -> {
             request.addOption("--hls-prefer-ffmpeg")
         }
 
-        externalDownloaders == ExternalDownloaders.YtdlpNativeDownloader -> {
+        settings.externalDownloaders == ExternalDownloaders.YtdlpNativeDownloader -> {
             request.addOption("--concurrent-fragments", 8)
         }
 
         else -> Unit
     }
 
-    if (embedThumbnail &&
-        thumbnail != ThumbnailFormat.Off &&
-        videoFormats != VideoFormat.AviFormat &&
-        videoFormats != VideoFormat.WebMFormat
+    if (settings.embedThumbnail &&
+        settings.thumbnailFormat != ThumbnailFormat.Off &&
+        settings.videoFormat != VideoFormat.AviFormat &&
+        settings.videoFormat != VideoFormat.WebMFormat
     ) {
-        request.addOption("--convert-thumbnails", argument = thumbnail.thumbnailFormat)
+        request.addOption("--convert-thumbnails", argument = settings.thumbnailFormat.thumbnailFormat)
         request.addOption("--embed-thumbnail")
     }
 
-    if (playlistStatus) request.addOption("--yes-playlist") else request.addOption("--no-playlist")
+    if (settings.playlistStatus) request.addOption("--yes-playlist") else request.addOption("--no-playlist")
 
-    audioQuality?.let {
-        request.addOption("-x")
-        request.addOption("--audio-format", audioFormats.audioFormats)
-        request.addOption("--audio-quality", it.audioQuality)
-    }
-    videoQuality?.let {
-        request.addOption("-f", it.videoQuality)
+    when (mode) {
+        is DownloadMode.ManualAudio -> {
+            request.addOption("-x")
+            request.addOption("--audio-format", settings.audioFormat.audioFormats)
+            request.addOption("--audio-quality", mode.quality.audioQuality)
+        }
+
+        is DownloadMode.ManualVideo -> {
+            request.addOption("-f", mode.quality.videoQuality)
+            if (settings.videoComp) {
+                request.addOption("--recode-video", settings.videoFormat.videoFormat)
+            }
+        }
+
+        DownloadMode.Quick -> when (settings.quickFormat) {
+            QuickDownloadFormats.QuickAudio -> {
+                request.addOption("-x")
+                request.addOption("--audio-format", settings.quickFormat.quickDownloadFormats)
+                request.addOption("--audio-quality", settings.quickAudio.quickDownloadAudioQuality)
+            }
+
+            QuickDownloadFormats.QuickVideo -> {
+                request.addOption("-f", settings.quickVideo.quickDownloadVideoQuality)
+                request.addOption("--merge-output-format", settings.quickFormat.quickDownloadFormats)
+            }
+        }
+
+        DownloadMode.Sequential -> when (settings.seqFormat) {
+            SeqFormat.SeqAudio -> {
+                request.addOption("-x")
+                request.addOption("--audio-format", settings.seqFormat.seqFormat)
+                request.addOption("--audio-quality", settings.seqAudio.seqAudioQuality)
+            }
+
+            SeqFormat.SeqVideo -> {
+                request.addOption("-f", settings.seqVideo.seqVideoQuality)
+                request.addOption("--merge-output-format", settings.seqFormat.seqFormat)
+            }
+        }
     }
 
-    quickAudioQuality?.let {
-        request.addOption("-x")
-        request.addOption("--audio-format", quickDownloadFormats.quickDownloadFormats)
-        request.addOption("--audio-quality", it.quickDownloadAudioQuality)
-    }
-
-    quickVideoQuality?.let {
-        request.addOption("-f", it.quickDownloadVideoQuality)
-        request.addOption("--merge-output-format", quickDownloadFormats.quickDownloadFormats)
-    }
-
-    seqAudio?.let {
-        request.addOption("-x")
-        request.addOption("--audio-format", seqFormat.seqFormat)
-        request.addOption("--audio-quality", it.seqAudioQuality)
-    }
-
-    seqVideo?.let {
-        request.addOption("-f", it.seqVideoQuality)
-        request.addOption("--merge-output-format", seqFormat.seqFormat)
-    }
-
-    if (videoQuality != null && videoComp) {
-        request.addOption("--recode-video", videoFormats.videoFormat)
-    }
-
-    if (showDetails) {
+    if (settings.ytdlpDetails) {
         request.addOption("-v")
     }
     request.addOption("-i")
     request.addOption("--embed-metadata")
     request.addOption("-o", outputPath)
 
-    try {
-        return execution(downloadDir, request, taskId, onUpdate, context)
-    } finally {
-        downloadDir.deleteRecursively()
-    }
+    return request
 }

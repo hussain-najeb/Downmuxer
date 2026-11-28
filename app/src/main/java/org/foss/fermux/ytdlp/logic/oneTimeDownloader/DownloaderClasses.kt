@@ -23,6 +23,13 @@ data class DownloadMetadata(
     val url: String
 )
 
+sealed interface DownloadMode {
+    data class ManualAudio(val quality: AudioQuality) : DownloadMode
+    data class ManualVideo(val quality: VideoQuality) : DownloadMode
+    data object Quick : DownloadMode
+    data object Sequential : DownloadMode
+}
+
 sealed class DownloadStatus {
     data object Idle : DownloadStatus()
     data object UserArgs : DownloadStatus()
