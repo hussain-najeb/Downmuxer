@@ -13,6 +13,9 @@ TODO. I probably need BG-Utils with deno JS runtime with ytdlp PO solver in the 
 THEMOSTCOMPLETEYTDLPCLIENTINTHEWORLD
  */
 
+
+const val FERMUX_METADATA_MARKER = "FERMUX_METADATA_JSON:"
+
 suspend fun downloaderLogic(
     context: Context,
     url: String,
@@ -91,7 +94,7 @@ fun buildYtdlpRequest(
 
     val shouldUseAria2 = when (settings.aria2NextMode) {
         Aria2NextMode.Always -> true
-        Aria2NextMode.EdgeCaseOnly -> (mode as? DownloadMode.ManualVideo)?.quality != VideoQuality.HD1080
+        Aria2NextMode.EdgeCaseOnly -> (mode as? DownloadMode.ManualVideo)?.quality != VideoQuality.UHD4K
         Aria2NextMode.Disabled -> false
     }
 

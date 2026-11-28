@@ -168,16 +168,7 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         return try {
 
             val ffmpegSettings: FFmpegSettingsRepo = DataStoreFFmpegSettings(applicationContext)
-            val prefs = FFmpegUserPrefs(
-                audioBitrate = ffmpegSettings.audioBitrate.first().takeIf { it.isNotBlank() },
-                normalizeAudio = ffmpegSettings.normalizeAudio.first(),
-                monoDownmix = ffmpegSettings.monoDownmix.first(),
-                enableVideoCompression = ffmpegSettings.enableVideoCompression.first(),
-                videoResolution = ffmpegSettings.videoResolution.first().takeIf { it.isNotBlank() },
-                videoCrf = ffmpegSettings.videoCrf.first(),
-                useHardwareEncoder = ffmpegSettings.useHardwareEncoder.first(),
-                threadLimit = ffmpegSettings.threadLimit.first().takeIf { it > 0 }
-            )
+            val prefs = ffmpegSettings.settings.first().toUserPrefs()
 
             val targetFormatName = inputData.getString("TARGET_FORMAT")
                 ?: return failure(workDataOf("error" to "Missing TARGET_FORMAT in input data"))

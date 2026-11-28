@@ -40,28 +40,30 @@ class FFmpegSettingsStorageTest {
         setting.setUseHardwareEncoder(true)
         setting.setThreadLimit(2)
 
-        assertEquals("192k", setting.audioBitrate.first())
-        assertTrue(setting.normalizeAudio.first())
-        assertTrue(setting.monoDownmix.first())
-        assertTrue(setting.enableVideoCompression.first())
-        assertEquals("720", setting.videoResolution.first())
-        assertEquals(21, setting.videoCrf.first())
-        assertTrue(setting.useHardwareEncoder.first())
-        assertEquals(2, setting.threadLimit.first())
+        val current = setting.settings.first()
+        assertEquals("192k", current.audioBitrate)
+        assertTrue(current.normalizeAudio)
+        assertTrue(current.monoDownmix)
+        assertTrue(current.enableVideoCompression)
+        assertEquals("720", current.videoResolution)
+        assertEquals(21, current.videoCrf)
+        assertTrue(current.useHardwareEncoder)
+        assertEquals(2, current.threadLimit)
     }
 
     @Test
     fun `defaults match shipped settings`() = runTest {
         val setting = newFixture().repositoryOfTheProdCode
 
-        assertEquals("", setting.audioBitrate.first())
-        assertFalse(setting.normalizeAudio.first())
-        assertFalse(setting.monoDownmix.first())
-        assertFalse(setting.enableVideoCompression.first())
-        assertEquals("", setting.videoResolution.first())
-        assertEquals(23, setting.videoCrf.first())
-        assertFalse(setting.useHardwareEncoder.first())
-        assertEquals(0, setting.threadLimit.first())
+        val current = setting.settings.first()
+        assertEquals("", current.audioBitrate)
+        assertFalse(current.normalizeAudio)
+        assertFalse(current.monoDownmix)
+        assertFalse(current.enableVideoCompression)
+        assertEquals("", current.videoResolution)
+        assertEquals(23, current.videoCrf)
+        assertFalse(current.useHardwareEncoder)
+        assertEquals(0, current.threadLimit)
     }
 
     @Test
@@ -79,14 +81,15 @@ class FFmpegSettingsStorageTest {
 
         setting.resetFFmpeg()
 
-        assertEquals("", setting.audioBitrate.first())
-        assertFalse(setting.normalizeAudio.first())
-        assertFalse(setting.monoDownmix.first())
-        assertFalse(setting.enableVideoCompression.first())
-        assertEquals("", setting.videoResolution.first())
-        assertEquals(23, setting.videoCrf.first())
-        assertFalse(setting.useHardwareEncoder.first())
-        assertEquals(0, setting.threadLimit.first())
+        val current = setting.settings.first()
+        assertEquals("", current.audioBitrate)
+        assertFalse(current.normalizeAudio)
+        assertFalse(current.monoDownmix)
+        assertFalse(current.enableVideoCompression)
+        assertEquals("", current.videoResolution)
+        assertEquals(23, current.videoCrf)
+        assertFalse(current.useHardwareEncoder)
+        assertEquals(0, current.threadLimit)
     }
 
     @Test
@@ -105,13 +108,14 @@ class FFmpegSettingsStorageTest {
         val snapshot = setting.resetFFmpeg()
         setting.restoreFFmpeg(snapshot)
 
-        assertEquals("192k", setting.audioBitrate.first())
-        assertTrue(setting.normalizeAudio.first())
-        assertTrue(setting.monoDownmix.first())
-        assertTrue(setting.enableVideoCompression.first())
-        assertEquals("720", setting.videoResolution.first())
-        assertEquals(21, setting.videoCrf.first())
-        assertFalse(setting.useHardwareEncoder.first())
-        assertEquals(2, setting.threadLimit.first())
+        val current = setting.settings.first()
+        assertEquals("192k", current.audioBitrate)
+        assertTrue(current.normalizeAudio)
+        assertTrue(current.monoDownmix)
+        assertTrue(current.enableVideoCompression)
+        assertEquals("720", current.videoResolution)
+        assertEquals(21, current.videoCrf)
+        assertFalse(current.useHardwareEncoder)
+        assertEquals(2, current.threadLimit)
     }
 }

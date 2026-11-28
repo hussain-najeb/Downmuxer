@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.foss.fermux.utils.MainScreens
 import java.util.*
 
-const val FERMUX_METADATA_MARKER = "FERMUX_METADATA_JSON:"
 
 data class DownloadMetadata(
     val mediaId: String,

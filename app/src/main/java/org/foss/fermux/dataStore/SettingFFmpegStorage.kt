@@ -4,20 +4,36 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import org.foss.fermux.ffmpeg.logic.FFmpegUserPrefs
 
+data class FFmpegSettings(
+    val audioBitrate: String = "",
+    val ffmpegBellState: Boolean = false,
+    val normalizeAudio: Boolean = false,
+    val monoDownmix: Boolean = false,
+    val enableVideoCompression: Boolean = false,
+    val videoResolution: String = "",
+    val videoCrf: Int = 23,
+    val useHardwareEncoder: Boolean = false,
+    val threadLimit: Int = 0,
+) {
+    fun toUserPrefs(): FFmpegUserPrefs = FFmpegUserPrefs(
+        audioBitrate = audioBitrate.takeIf { it.isNotBlank() },
+        normalizeAudio = normalizeAudio,
+        monoDownmix = monoDownmix,
+        enableVideoCompression = enableVideoCompression,
+        videoResolution = videoResolution.takeIf { it.isNotBlank() },
+        videoCrf = videoCrf,
+        useHardwareEncoder = useHardwareEncoder,
+        threadLimit = threadLimit.takeIf { it > 0 },
+    )
+}
 
 interface FFmpegSettingsRepo {
 
-    val audioBitrate: Flow<String>
-    val ffmpegBellState: Flow<Boolean>
-    val normalizeAudio: Flow<Boolean>
-    val monoDownmix: Flow<Boolean>
-    val enableVideoCompression: Flow<Boolean>
-    val videoResolution: Flow<String>
-    val videoCrf: Flow<Int>
-    val useHardwareEncoder: Flow<Boolean>
-    val threadLimit: Flow<Int>
+    val settings: Flow<FFmpegSettings>
 
     suspend fun setAudioBitrate(value: String)
     suspend fun setFFmpegBellState(value: Boolean)
@@ -58,61 +74,35 @@ class DataStoreFFmpegSettings(private val settingStore: DataStore<Preferences>) 
 
     constructor(context: Context) : this(context.dataStore)
 
-    override val audioBitrate: Flow<String> =
-        settingStore.data.map { preferences -> preferences[AUDIO_BITRATE_KEY] ?: "" }
-    override val ffmpegBellState: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[FFMPEG_BELL_STATE] ?: false }
-    override val normalizeAudio: Flow<Boolean> =
-        settingStore.data.map { preferences -> preferences[NORMALIZE_AUDIO_KEY] ?: false }
-    override val monoDownmix: Flow<Boolean> = settingStore.data.map { it[MONO_DOWNMIX_KEY] ?: false }
-    override val enableVideoCompression: Flow<Boolean> =
-        settingStore.data.map { it[ENABLE_VIDEO_COMPRESSION_KEY] ?: false }
-    override val videoResolution: Flow<String> = settingStore.data.map { it[VIDEO_RESOLUTION_KEY] ?: "" }
-    override val videoCrf: Flow<Int> = settingStore.data.map { it[VIDEO_CRF_KEY] ?: 23 }
-    override val useHardwareEncoder: Flow<Boolean> = settingStore.data.map { it[USE_HARDWARE_ENCODER_KEY] ?: false }
-    override val threadLimit: Flow<Int> = settingStore.data.map { it[THREAD_LIMIT_KEY] ?: 0 }
+    private val defaults = FFmpegSettings()
 
-    override suspend fun setAudioBitrate(value: String) {
-        settingStore.edit { preferences -> preferences[AUDIO_BITRATE_KEY] = value }
+    private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
+        settingStore.edit { it[key] = value }
     }
 
-    override suspend fun setFFmpegBellState(value: Boolean) {
-        settingStore.edit { preferences -> preferences[FFMPEG_BELL_STATE] = value }
-    }
+    override val settings: Flow<FFmpegSettings> = settingStore.data.map { prefs ->
+        FFmpegSettings(
+            audioBitrate = prefs[AUDIO_BITRATE_KEY] ?: defaults.audioBitrate,
+            ffmpegBellState = prefs[FFMPEG_BELL_STATE] ?: defaults.ffmpegBellState,
+            normalizeAudio = prefs[NORMALIZE_AUDIO_KEY] ?: defaults.normalizeAudio,
+            monoDownmix = prefs[MONO_DOWNMIX_KEY] ?: defaults.monoDownmix,
+            enableVideoCompression = prefs[ENABLE_VIDEO_COMPRESSION_KEY] ?: defaults.enableVideoCompression,
+            videoResolution = prefs[VIDEO_RESOLUTION_KEY] ?: defaults.videoResolution,
+            videoCrf = prefs[VIDEO_CRF_KEY] ?: defaults.videoCrf,
+            useHardwareEncoder = prefs[USE_HARDWARE_ENCODER_KEY] ?: defaults.useHardwareEncoder,
+            threadLimit = prefs[THREAD_LIMIT_KEY] ?: defaults.threadLimit,
+        )
+    }.distinctUntilChanged()
 
-    override suspend fun setNormalizeAudio(value: Boolean) {
-        settingStore.edit { preferences -> preferences[NORMALIZE_AUDIO_KEY] = value }
-    }
-
-
-    override suspend fun setMonoDownmix(value: Boolean) {
-        settingStore.edit { preferences -> preferences[MONO_DOWNMIX_KEY] = value }
-    }
-
-
-    override suspend fun setEnableVideoCompression(value: Boolean) {
-        settingStore.edit { preferences -> preferences[ENABLE_VIDEO_COMPRESSION_KEY] = value }
-    }
-
-
-    override suspend fun setVideoResolution(value: String) {
-        settingStore.edit { preferences -> preferences[VIDEO_RESOLUTION_KEY] = value }
-    }
-
-
-    override suspend fun setVideoCrf(value: Int) {
-        settingStore.edit { preferences -> preferences[VIDEO_CRF_KEY] = value }
-    }
-
-
-    override suspend fun setUseHardwareEncoder(value: Boolean) {
-        settingStore.edit { preferences -> preferences[USE_HARDWARE_ENCODER_KEY] = value }
-    }
-
-
-    override suspend fun setThreadLimit(value: Int) {
-        settingStore.edit { preferences -> preferences[THREAD_LIMIT_KEY] = value }
-    }
+    override suspend fun setAudioBitrate(value: String) = set(AUDIO_BITRATE_KEY, value)
+    override suspend fun setFFmpegBellState(value: Boolean) = set(FFMPEG_BELL_STATE, value)
+    override suspend fun setNormalizeAudio(value: Boolean) = set(NORMALIZE_AUDIO_KEY, value)
+    override suspend fun setMonoDownmix(value: Boolean) = set(MONO_DOWNMIX_KEY, value)
+    override suspend fun setEnableVideoCompression(value: Boolean) = set(ENABLE_VIDEO_COMPRESSION_KEY, value)
+    override suspend fun setVideoResolution(value: String) = set(VIDEO_RESOLUTION_KEY, value)
+    override suspend fun setVideoCrf(value: Int) = set(VIDEO_CRF_KEY, value)
+    override suspend fun setUseHardwareEncoder(value: Boolean) = set(USE_HARDWARE_ENCODER_KEY, value)
+    override suspend fun setThreadLimit(value: Int) = set(THREAD_LIMIT_KEY, value)
 
 
     override suspend fun resetFFmpeg(): FFmpegSettingsSnapshot {

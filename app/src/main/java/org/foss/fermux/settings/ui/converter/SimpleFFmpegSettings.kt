@@ -42,12 +42,13 @@ fun SimpleFFmpegSetting(
     navController: NavHostController,
     ffmpegSettingsViewModel: FFmpegSettingsViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
 ) {
-    val bellState by ffmpegSettingsViewModel.ffmpegBellState.collectAsStateWithLifecycle()
-    val normalizeAudio by ffmpegSettingsViewModel.normalizeAudio.collectAsStateWithLifecycle()
-    val monoDownmix by ffmpegSettingsViewModel.monoDownmix.collectAsStateWithLifecycle()
-    val enableVideoCompression by ffmpegSettingsViewModel.enableVideoCompression.collectAsStateWithLifecycle()
-    val audioBitrate by ffmpegSettingsViewModel.audioBitrate.collectAsStateWithLifecycle()
-    val resolution by ffmpegSettingsViewModel.videoResolution.collectAsStateWithLifecycle()
+    val settings by ffmpegSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val bellState = settings.ffmpegBellState
+    val normalizeAudio = settings.normalizeAudio
+    val monoDownmix = settings.monoDownmix
+    val enableVideoCompression = settings.enableVideoCompression
+    val audioBitrate = settings.audioBitrate
+    val resolution = settings.videoResolution
 
 
     val snackbarHostState = remember { SnackbarHostState() }

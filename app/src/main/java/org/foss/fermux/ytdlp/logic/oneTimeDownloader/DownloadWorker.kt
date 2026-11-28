@@ -20,7 +20,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.foss.fermux.R
 import org.foss.fermux.dataStore.DataStoreDownloaderSettings
 import org.foss.fermux.database.DownloaderDb
@@ -207,15 +206,13 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
                     if (justCapturedMetadata || now - lastProgressUpdateAt >= 200L) {
                         lastProgressUpdateAt = now
-                        runBlocking {
-                            setProgress(
+                            setProgressAsync(
                                 workDataOf(
                                     "progress" to currentProgress,
                                     "text" to line,
                                     "metadataJson" to capturedMetadataJson
                                 )
                             )
-                        }
                         downloaderWorkNotif.notify(
                             DOWNLOAD_NOTIFICATION_ID,
                             createDownloadNotif(

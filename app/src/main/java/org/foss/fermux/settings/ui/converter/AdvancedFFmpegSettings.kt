@@ -32,10 +32,11 @@ fun AdvancedFFmpegSettings(
     snackbarHostState: SnackbarHostState
 ) {
 
-    val crf by ffmpegSettingsViewModel.videoCrf.collectAsStateWithLifecycle()
-    val enableVideoCompression by ffmpegSettingsViewModel.enableVideoCompression.collectAsStateWithLifecycle()
-    val threadLimit by ffmpegSettingsViewModel.threadLimit.collectAsStateWithLifecycle()
-    val useHardwareEncoder by ffmpegSettingsViewModel.useHardwareEncoder.collectAsStateWithLifecycle()
+    val settings by ffmpegSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val crf = settings.videoCrf
+    val enableVideoCompression = settings.enableVideoCompression
+    val threadLimit = settings.threadLimit
+    val useHardwareEncoder = settings.useHardwareEncoder
     val availableCores = Runtime.getRuntime().availableProcessors()
     LaunchedEffect(useHardwareEncoder) {
         if (useHardwareEncoder && threadLimit != 0) ffmpegSettingsViewModel.setThreadLimit(0)

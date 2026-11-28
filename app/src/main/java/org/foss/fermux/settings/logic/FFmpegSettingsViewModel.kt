@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.foss.fermux.dataStore.DataStoreFFmpegSettings
+import org.foss.fermux.dataStore.FFmpegSettings
 import org.foss.fermux.dataStore.FFmpegSettingsRepo
 import org.foss.fermux.dataStore.FFmpegSettingsSnapshot
 
@@ -17,71 +18,27 @@ class FFmpegSettingsViewModel(application: Application) : AndroidViewModel(appli
 
     private val ffmpegSettings: FFmpegSettingsRepo = DataStoreFFmpegSettings(application.applicationContext)
 
+    val settings: StateFlow<FFmpegSettings> = ffmpegSettings.settings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = FFmpegSettings()
+        )
 
-    val audioBitrate: StateFlow<String> = ffmpegSettings.audioBitrate
-        .stateIn(viewModelScope, SharingStarted.Lazily, "")
-
-    val ffmpegBellState: StateFlow<Boolean> = ffmpegSettings.ffmpegBellState
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-    val normalizeAudio: StateFlow<Boolean> = ffmpegSettings.normalizeAudio
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-    val monoDownmix: StateFlow<Boolean> = ffmpegSettings.monoDownmix
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-    val enableVideoCompression: StateFlow<Boolean> = ffmpegSettings.enableVideoCompression
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-    val videoResolution: StateFlow<String> = ffmpegSettings.videoResolution
-        .stateIn(viewModelScope, SharingStarted.Lazily, "")
-    val videoCrf: StateFlow<Int> = ffmpegSettings.videoCrf
-        .stateIn(viewModelScope, SharingStarted.Lazily, 23)
-    val useHardwareEncoder: StateFlow<Boolean> = ffmpegSettings.useHardwareEncoder
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-    val threadLimit: StateFlow<Int> = ffmpegSettings.threadLimit
-        .stateIn(viewModelScope, SharingStarted.Lazily, 0)
-
-
-    fun setAudioBitrate(value: String) {
-        viewModelScope.launch { ffmpegSettings.setAudioBitrate(value) }
+    private fun launcher(block: suspend FFmpegSettingsRepo.() -> Unit) {
+        viewModelScope.launch { ffmpegSettings.block() }
     }
 
-    fun setFFmpegBellState(value: Boolean) {
-        viewModelScope.launch { ffmpegSettings.setFFmpegBellState(value) }
-    }
+    fun setAudioBitrate(value: String) = launcher { setAudioBitrate(value) }
+    fun setFFmpegBellState(value: Boolean) = launcher { setFFmpegBellState(value) }
+    fun setNormalizeAudio(value: Boolean) = launcher { setNormalizeAudio(value) }
+    fun setMonoDownmix(value: Boolean) = launcher { setMonoDownmix(value) }
+    fun setEnableVideoCompression(value: Boolean) = launcher { setEnableVideoCompression(value) }
+    fun setVideoResolution(value: String) = launcher { setVideoResolution(value) }
+    fun setVideoCrf(value: Int) = launcher { setVideoCrf(value) }
+    fun setUseHardwareEncoder(value: Boolean) = launcher { setUseHardwareEncoder(value) }
+    fun setThreadLimit(value: Int) = launcher { setThreadLimit(value) }
 
-    fun setNormalizeAudio(value: Boolean) {
-        viewModelScope.launch { ffmpegSettings.setNormalizeAudio(value) }
-    }
-
-    fun setMonoDownmix(value: Boolean) {
-        viewModelScope.launch { ffmpegSettings.setMonoDownmix(value) }
-    }
-
-    fun setEnableVideoCompression(value: Boolean) {
-        viewModelScope.launch { ffmpegSettings.setEnableVideoCompression(value) }
-    }
-
-    fun setVideoResolution(value: String) {
-        viewModelScope.launch { ffmpegSettings.setVideoResolution(value) }
-    }
-
-    fun setVideoCrf(value: Int) {
-        viewModelScope.launch { ffmpegSettings.setVideoCrf(value) }
-    }
-
-    fun setUseHardwareEncoder(value: Boolean) {
-        viewModelScope.launch { ffmpegSettings.setUseHardwareEncoder(value) }
-    }
-
-
-    fun setThreadLimit(value: Int) {
-        viewModelScope.launch { ffmpegSettings.setThreadLimit(value) }
-    }
-
-
-    suspend fun resetFFmpegSettings(): FFmpegSettingsSnapshot {
-        return ffmpegSettings.resetFFmpeg()
-    }
-
-    suspend fun restoreFFmpegSettings(snapshot: FFmpegSettingsSnapshot) {
-        ffmpegSettings.restoreFFmpeg(snapshot)
-    }
+    suspend fun resetFFmpegSettings(): FFmpegSettingsSnapshot = ffmpegSettings.resetFFmpeg()
+    suspend fun restoreFFmpegSettings(snapshot: FFmpegSettingsSnapshot) = ffmpegSettings.restoreFFmpeg(snapshot)
 }
