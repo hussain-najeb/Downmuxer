@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.foss.fermux.utils.AppRoute
 
 enum class TilePosition {
     TOP,
@@ -49,7 +50,7 @@ data class InfoListClass(
     val contentColor: Color? = null, // this looks really jumbled and is used in one screen for three options but what can you do
     val image: Int? = null,
     val position: TilePosition = TilePosition.MIDDLE,
-    val route: String? = null,
+    val route: AppRoute? = null,
     val onClick: (() -> Unit)? = null,
     val liner: Boolean? = false,
     val content: @Composable (() -> Unit)? = null,

@@ -134,7 +134,7 @@ fun ConversionCard(
                     .align(Alignment.CenterVertically),
                 image = R.drawable.log,
                 text = "View Logs",
-                onClick = { navController.navigate(Miscellaneous.FFmpegLog.route) }
+                onClick = { navController.navigate(Miscellaneous.FFmpegLog) }
             )
         }
     }

@@ -61,7 +61,7 @@ fun QuickdownloadError(
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 StandardButton(
-                    onClick = { navController.navigate(Miscellaneous.DownloaderLogs.route) },
+                    onClick = { navController.navigate(Miscellaneous.DownloaderLogs) },
                     image = R.drawable.log
                 )
                 StandardButton(

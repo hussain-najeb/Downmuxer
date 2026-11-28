@@ -163,7 +163,7 @@ fun AdvancedDownloaderSettings(
             description = "Press to view all the arguments that ytdlp has for downloads that are more specialized than this high-level tab",
             image = R.drawable.parentheses,
             position = TilePosition.MIDDLE,
-            route = Miscellaneous.DownloaderArgs.route
+            route = Miscellaneous.DownloaderArgs
         ),
         InfoListClass(
             title = "Aria2-Next",

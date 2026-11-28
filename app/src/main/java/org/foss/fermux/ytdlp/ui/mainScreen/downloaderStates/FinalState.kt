@@ -112,7 +112,7 @@ private fun FinishedCardContent(
                 IconTextButton(
                     text = "View Logs",
                     image = R.drawable.log,
-                    onClick = { navController.navigate(Miscellaneous.DownloaderLogs.route) }
+                    onClick = { navController.navigate(Miscellaneous.DownloaderLogs) }
                 )
             }
 

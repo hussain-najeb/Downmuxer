@@ -91,7 +91,7 @@ fun DownloadContent(
     LargeTopBarScaffold(
         title = "Downloader",
         onBack = navController::popBackStack,
-        firstButton = { navController.navigate(Miscellaneous.DownloaderHistory.route) },
+        firstButton = { navController.navigate(Miscellaneous.DownloaderHistory) },
         firstImage = R.drawable.history,
         snackbarHost = { AppSnackBar(snackbarHostState) }
     ) { innerPadding ->
@@ -248,7 +248,7 @@ fun DownloadContent(
                         modifier = Modifier.padding(15.dp),
                         image = R.drawable.sequence,
                         onClick = {
-                            navController.navigate(Miscellaneous.SequentialDownloader.route)
+                            navController.navigate(Miscellaneous.SequentialDownloader)
                         }
                     )
                 }
@@ -307,7 +307,7 @@ private fun DownloadUpdateButton(
             image = R.drawable.update_icon,
             contentColor = FermuxColors.downriver,
             onClick = {
-                navController.navigate(SettingsScreens.SimpleDownloader.route)
+                navController.navigate(SettingsScreens.SimpleDownloader)
             },
             shape = TilePosition.SOLO.TileShaper()
         )

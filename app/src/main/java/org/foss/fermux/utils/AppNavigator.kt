@@ -10,10 +10,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
+import kotlinx.serialization.Serializable
 import org.foss.fermux.components.downloaderComponents.DownloaderLogs
 import org.foss.fermux.ffmpeg.logic.FFmpegViewModel
 import org.foss.fermux.ffmpeg.ui.ConverterScreen
@@ -34,33 +36,31 @@ import org.foss.fermux.ytdlp.ui.sequentialDownloader.SeqLogs
 import org.foss.fermux.ytdlp.ui.sequentialDownloader.stateMachine.SequentialContent
 
 
-sealed class MainScreens(val route: String) {
-    object Home : MainScreens("home")
-    object Settings : MainScreens("settings")
-    object Downloader : MainScreens("downloader")
-    object Converter : MainScreens("converter")
+sealed interface AppRoute
+
+sealed interface MainScreens : AppRoute {
+    @Serializable data object Home : MainScreens
+    @Serializable data object Settings : MainScreens
+    @Serializable data object Downloader : MainScreens
+    @Serializable data object Converter : MainScreens
 }
 
-sealed class SettingsScreens(val route: String) {
-    object SimpleDownloader : SettingsScreens(route = "simple downloader")
-    object SimpleFFmpeg : SettingsScreens(route = "simple FFmpeg")
-    object AboutAppPage : SettingsScreens(route = "about")
-    object LibraryPage : SettingsScreens(route = "Library")
-
+sealed interface SettingsScreens : AppRoute {
+    @Serializable data object SimpleDownloader : SettingsScreens
+    @Serializable data object SimpleFFmpeg : SettingsScreens
+    @Serializable data object AboutAppPage : SettingsScreens
+    @Serializable data object LibraryPage : SettingsScreens
 }
 
-// Miscellaneous navigation
-sealed class Miscellaneous(val route: String) {
-    // FFmpeg Screens
-    object FFmpegLog : Miscellaneous(route = "FFmpeg Logs")
-
-    // Downloader Screens
-    object DownloaderLogs : Miscellaneous(route = "YtdlpLog")
-    object DownloaderHistory : Miscellaneous(route = "History")
-    object DownloaderArgs : Miscellaneous(route = "Downloader Arguments")
-    object SequentialDownloader : Miscellaneous(route = "Sequentially Downloaded")
-    object DownloaderSeqLogs : Miscellaneous(route = "Seq Logs")
+sealed interface Miscellaneous : AppRoute {
+    @Serializable data object FFmpegLog : Miscellaneous
+    @Serializable data object DownloaderLogs : Miscellaneous
+    @Serializable data object DownloaderHistory : Miscellaneous
+    @Serializable data object DownloaderArgs : Miscellaneous
+    @Serializable data object SequentialDownloader : Miscellaneous
+    @Serializable data object DownloaderSeqLogs : Miscellaneous
 }
+
 
 @Composable
 fun FermuxAppMainScreen(
@@ -80,21 +80,21 @@ fun FermuxAppMainScreen(
         when (val action = intent.toIncomingAction()) {
             is IncomingAction.SharedUrl -> {
                 downView.applySharedUrl(action.url)
-                navController.navigate(MainScreens.Downloader.route) { launchSingleTop = true }
+                navController.navigate(MainScreens.Downloader) { launchSingleTop = true }
             }
 
             is IncomingAction.SharedMedia -> {
                 ffView.applySharedMedia(context, action.uri)
-                navController.navigate(MainScreens.Converter.route) { launchSingleTop = true }
+                navController.navigate(MainScreens.Converter) { launchSingleTop = true }
             }
 
             is IncomingAction.DeepLink -> {
-                val targetRoute = when (action.intent.data?.host) {
-                    "downloader" -> MainScreens.Downloader.route
-                    "converter" -> MainScreens.Converter.route
-                    else -> null
+                val alreadyOnTarget = when (action.intent.data?.host) {
+                    "downloader" -> navController.currentDestination?.hasRoute<MainScreens.Downloader>() == true
+                    "converter" -> navController.currentDestination?.hasRoute<MainScreens.Converter>() == true
+                    else -> false
                 }
-                if (targetRoute == null || navController.currentDestination?.route != targetRoute) {
+                if (!alreadyOnTarget) {
                     navController.handleDeepLink(action.intent)
                 }
             }
@@ -106,7 +106,7 @@ fun FermuxAppMainScreen(
 
     NavHost(
         navController = navController,
-        startDestination = MainScreens.Home.route,
+        startDestination = MainScreens.Home,
         enterTransition = {
             slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300))
         },
@@ -121,42 +121,30 @@ fun FermuxAppMainScreen(
         }
     ) {
         // Main Screens
-        composable(MainScreens.Home.route) { HomeScreen(navController, downView, settView, ffView ) }
-        composable(MainScreens.Settings.route) { SettingsScreen(navController) }
-        composable(
-            route = MainScreens.Downloader.route,
+        composable<MainScreens.Home> { HomeScreen(navController, downView, settView, ffView) }
+        composable<MainScreens.Settings> { SettingsScreen(navController) }
+        composable<MainScreens.Downloader>(
             deepLinks = listOf(navDeepLink { uriPattern = "fermux://downloader" })
         ) { DownloadContent(navController, settView) }
-        composable(
-            route = MainScreens.Converter.route,
+        composable<MainScreens.Converter>(
             deepLinks = listOf(navDeepLink { uriPattern = "fermux://converter" })
         ) { ConverterScreen(navController) }
 
         // Settings Screens
-        composable(SettingsScreens.SimpleDownloader.route) { SimpleDownloaderPage(navController) }
-        composable(SettingsScreens.SimpleFFmpeg.route) { SimpleFFmpegSetting(navController) }
-        composable(SettingsScreens.AboutAppPage.route) { AboutPage(navController) }
-        composable(SettingsScreens.LibraryPage.route) { LibraryPage(navController) }
+        composable<SettingsScreens.SimpleDownloader> { SimpleDownloaderPage(navController) }
+        composable<SettingsScreens.SimpleFFmpeg> { SimpleFFmpegSetting(navController) }
+        composable<SettingsScreens.AboutAppPage> { AboutPage(navController) }
+        composable<SettingsScreens.LibraryPage> { LibraryPage(navController) }
 
         // FFmpeg
-        composable(route = Miscellaneous.FFmpegLog.route) { FFmpegLogs(navController) }
+        composable<Miscellaneous.FFmpegLog> { FFmpegLogs(navController) }
 
         // Ytdlp
-        composable(route = Miscellaneous.DownloaderLogs.route) { DownloaderLogs(navController) }
-        composable(route = Miscellaneous.DownloaderArgs.route) { DownloaderArgs(navController) }
-        composable(route = Miscellaneous.DownloaderHistory.route) { History(navController) }
-        composable(route = Miscellaneous.SequentialDownloader.route) {
-            SequentialContent(
-                navController,
-                sequentialViewModel = seqView
-            )
-        }
-        composable(route = Miscellaneous.DownloaderSeqLogs.route) {
-            SeqLogs(
-                navController,
-                sequentialViewModel = seqView
-            )
-        }
+        composable<Miscellaneous.DownloaderLogs> { DownloaderLogs(navController) }
+        composable<Miscellaneous.DownloaderArgs> { DownloaderArgs(navController) }
+        composable<Miscellaneous.DownloaderHistory> { History(navController) }
+        composable<Miscellaneous.SequentialDownloader> { SequentialContent(navController, sequentialViewModel = seqView) }
+        composable<Miscellaneous.DownloaderSeqLogs> { SeqLogs(navController, sequentialViewModel = seqView) }
     }
 }
 

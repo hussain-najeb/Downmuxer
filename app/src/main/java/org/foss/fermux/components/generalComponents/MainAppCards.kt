@@ -87,7 +87,7 @@ fun MainAppCard(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null
-            ) { navController.navigate(route.route) }.height(100.dp),
+            ) { navController.navigate(route) }.height(100.dp),
         color = descriptionBackground,
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.dp, FermuxColors.inActiveTextField),

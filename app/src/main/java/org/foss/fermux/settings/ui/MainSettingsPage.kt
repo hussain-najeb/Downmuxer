@@ -33,7 +33,7 @@ fun SettingsScreen(
                 title = "Downloader Settings",
                 description = "Changing the settings for Ytdlp",
                 image = R.drawable.yt_dlp,
-                route = SettingsScreens.SimpleDownloader.route,
+                route = SettingsScreens.SimpleDownloader,
                 position = TilePosition.SOLO,
                 activeColor = FermuxColors.fermuxErrorCardColor,
                 contentColor = FermuxColors.white
@@ -42,7 +42,7 @@ fun SettingsScreen(
                 title = "Converter Settings",
                 description = "Changing the settings for FFmpeg",
                 image = R.drawable.ffmpeg,
-                route = SettingsScreens.SimpleFFmpeg.route,
+                route = SettingsScreens.SimpleFFmpeg,
                 position = TilePosition.SOLO,
                 activeColor = FermuxColors.ffCoreGreen,
                 contentColor = FermuxColors.white
@@ -51,7 +51,7 @@ fun SettingsScreen(
                 title = "About",
                 description = "About page of the app",
                 icon = Icons.Default.Info,
-                route = SettingsScreens.AboutAppPage.route,
+                route = SettingsScreens.AboutAppPage,
                 position = TilePosition.SOLO,
                 activeColor = FermuxColors.white
             )

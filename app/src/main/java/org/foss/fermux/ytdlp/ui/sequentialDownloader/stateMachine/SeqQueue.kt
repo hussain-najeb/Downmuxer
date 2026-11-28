@@ -87,7 +87,7 @@ fun SequentialQueue(
                             modifier = Modifier.padding(6.dp),
                             onClick = {
                                 sequentialViewModel.selectedLogItemId = item.id
-                                navController.navigate(Miscellaneous.DownloaderSeqLogs.route)
+                                navController.navigate(Miscellaneous.DownloaderSeqLogs)
                             }
                         )
                     }
