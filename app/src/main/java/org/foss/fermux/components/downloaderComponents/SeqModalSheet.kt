@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.foss.fermux.components.generalComponents.ModularSegmentedButtons
 import org.foss.fermux.settings.logic.DownloaderSettingsViewModel
 import org.foss.fermux.ui.theme.FermuxColors
 import org.foss.fermux.ytdlp.logic.oneTimeDownloader.SeqFormat
@@ -28,9 +27,7 @@ fun SequentialModalSheet(
     onDismissRequest: () -> Unit,
     downloaderSettingsViewModel: DownloaderSettingsViewModel
 ) {
-
     val format by downloaderSettingsViewModel.seqFormat.collectAsStateWithLifecycle()
-
 
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -40,7 +37,6 @@ fun SequentialModalSheet(
         )
     )
     val spatialSpec = MaterialTheme.motionScheme
-
 
     ModalBottomSheet(
         modifier = Modifier
@@ -66,9 +62,15 @@ fun SequentialModalSheet(
             window?.apply {
                 isNavigationBarContrastEnforced = false
                 @Suppress("DEPRECATION")
-                navigationBarColor = FermuxColors.background.toArgb()
+                navigationBarColor = FermuxColors.systemNavBar.toArgb()
             }
         }
+
+        val options = listOf(
+            "Video" to SeqFormat.SeqVideo,
+            "Audio" to SeqFormat.SeqAudio
+        )
+
         Column {
             Box(
                 modifier = Modifier.fillMaxWidth(),
@@ -91,14 +93,25 @@ fun SequentialModalSheet(
                 )
             }
 
-            ModularSegmentedButtons(
-                optionsList = listOf(
-                    SeqFormat.SeqVideo to "Video",
-                    SeqFormat.SeqAudio to "Audio"
-                ),
-                selectedOption = format,
-                onSelected = downloaderSettingsViewModel::setSeqFormat
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp)
+            ) {
+                options.chunked(2).forEach { rowItems ->
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        rowItems.forEach { (title, quality) ->
+                            FormatTiles(
+                                title = title,
+                                modifier = Modifier.weight(1f),
+                                selected = format == quality,
+                                onClick = { downloaderSettingsViewModel.setSeqFormat(quality) }
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
 
             AnimatedContent(
                 targetState = format,
@@ -133,7 +146,7 @@ fun SequentialModalSheet(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(FermuxColors.background)
+                .background(FermuxColors.systemNavBar)
                 .windowInsetsBottomHeight(WindowInsets.navigationBars)
         )
     }

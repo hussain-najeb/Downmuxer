@@ -88,7 +88,7 @@ fun InfoModalSheet(
             window?.apply {
                 isNavigationBarContrastEnforced = false
                 @Suppress("DEPRECATION")
-                navigationBarColor = FermuxColors.background.toArgb()
+                navigationBarColor = FermuxColors.systemNavBar.toArgb()
             }
         }
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -237,7 +237,7 @@ fun InfoModalSheet(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(FermuxColors.background)
+                .background(FermuxColors.systemNavBar)
                 .windowInsetsBottomHeight(WindowInsets.navigationBars)
         )
     }

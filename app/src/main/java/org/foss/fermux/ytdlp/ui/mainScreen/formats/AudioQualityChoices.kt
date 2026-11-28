@@ -1,17 +1,11 @@
 package org.foss.fermux.ytdlp.ui.mainScreen.formats
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import org.foss.fermux.R
 import org.foss.fermux.components.downloaderComponents.FormatTiles
-import org.foss.fermux.settings.logic.InfoListClass
-import org.foss.fermux.settings.logic.TilePosition
 import org.foss.fermux.ytdlp.logic.oneTimeDownloader.AudioQuality
 
 @Composable
@@ -20,52 +14,33 @@ fun AudioQualityChoices(
     onQualitySelected: (AudioQuality) -> Unit
 ) {
     val audioListOptions = listOf(
-        InfoListClass(
-            title = "Back",
-            description = "Back to the previous page",
-            image = R.drawable.back_arrow,
-            onClick = onBack,
-            position = TilePosition.TOP
-        ),
-        InfoListClass(
-            title = "Best Audio Quality",
-            description = "Highest audio quality",
-            onClick = { onQualitySelected(AudioQuality.BEST) },
-            position = TilePosition.MIDDLE
-        ),
-        InfoListClass(
-            title = "High",
-            description = "Best middle ground for size and quality",
-            onClick = { onQualitySelected(AudioQuality.HIGH) },
-            position = TilePosition.MIDDLE
-        ),
-        InfoListClass(
-            title = "Medium",
-            description = "Yt-dlp default audio quality",
-            onClick = { onQualitySelected(AudioQuality.MEDIUM) },
-            position = TilePosition.MIDDLE
-        ),
-        InfoListClass(
-            title = "Low",
-            description = "Smallest file size with the lowest audio quality",
-            onClick = { onQualitySelected(AudioQuality.LOW) },
-            position = TilePosition.BOTTOM
-        ),
+        "Best" to AudioQuality.BEST,
+        "High" to AudioQuality.HIGH,
+        "Medium" to AudioQuality.MEDIUM,
+        "Low" to AudioQuality.LOW
     )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, end = 4.dp)
+            .padding(horizontal = 4.dp)
     ) {
-        audioListOptions.forEach { option ->
-            FormatTiles(
-                title = option.title,
-                description = option.description,
-                shape = option.position.TileShaper(),
-                image = option.image,
-                onClick = { option.onClick?.invoke() }
-            )
+        audioListOptions.chunked(2).forEach { rowItems ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+                rowItems.forEach { (title, quality) ->
+                    FormatTiles(
+                        title = title,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onQualitySelected(quality) }
+                    )
+                }
+            }
         }
+        FormatTiles(
+            title = "Back",
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onBack
+        )
     }
 }
 

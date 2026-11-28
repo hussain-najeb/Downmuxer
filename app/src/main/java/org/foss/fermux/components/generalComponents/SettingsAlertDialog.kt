@@ -50,7 +50,7 @@ fun SettingAlertDialog(
                 setDimAmount(0.6f)
                 isNavigationBarContrastEnforced = false
                 @Suppress("DEPRECATION")
-                navigationBarColor = FermuxColors.background.toArgb()
+                navigationBarColor = FermuxColors.systemNavBar.toArgb()
                 WindowCompat.getInsetsController(this, view).apply {
                     isAppearanceLightStatusBars = false
                     isAppearanceLightNavigationBars = false

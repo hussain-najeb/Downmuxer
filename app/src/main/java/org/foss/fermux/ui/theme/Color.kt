@@ -31,6 +31,7 @@ data class FermuxColor(
     val fermuxHelperBorder: Color = Color(0xFF6B6B9E),
 
     // Fermux global components
+    val systemNavBar: Color = Color(0xFF3B4252),
     val fermuxSurface: Color = Color(0xFF1f2034),
     val fermuxErrorCardColor: Color = Color(0xFF8c1d18),
     val inActiveTextField: Color = Color(0xFF474968),

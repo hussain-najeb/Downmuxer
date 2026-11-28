@@ -171,7 +171,6 @@ fun SequentialIdle(
                         onClick = sequentialViewModel::showBottomSheet
                     )
                 }
-
                 Box(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.BottomCenter
@@ -186,7 +185,6 @@ fun SequentialIdle(
                         },
                     )
                 }
-
                 Box(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.BottomEnd

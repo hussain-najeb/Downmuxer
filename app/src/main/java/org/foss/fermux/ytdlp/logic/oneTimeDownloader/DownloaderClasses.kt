@@ -89,6 +89,8 @@ enum class AudioQuality(val audioQuality: String) {
 }
 
 enum class VideoQuality(val videoQuality: String) {
+    UHD4K("bv*[height<=2160]+ba/b[height<=2160]"),
+    Q1440("bv*[height<=1440]+ba/b[height<=1440]"),
     HD1080("bv*[height<=1080]+ba/b[height<=1080]"),
     HD720("bv*[height<=720]+ba/b[height<=720]"),
     SD480("bv*[height<=480]+ba/b[height<=480]"),
@@ -175,6 +177,8 @@ enum class SeqFormat(val seqFormat: String) {
 }
 
 enum class SeqVideoQuality(val seqVideoQuality: String) {
+    UHD4K("bv*[height<=2160]+ba/b[height<=2160]"),
+    Q1440("bv*[height<=1440]+ba/b[height<=1440]"),
     HD1080("bv*[height<=1080]+ba/b[height<=1080]"),
     HD720("bv*[height<=720]+ba/b[height<=720]"),
     SD480("bv*[height<=480]+ba/b[height<=480]"),

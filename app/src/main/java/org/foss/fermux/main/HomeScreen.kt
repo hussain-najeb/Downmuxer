@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
@@ -161,7 +162,13 @@ fun HomeScreen(
         }
     }
 
-    Box(contentAlignment = Alignment.BottomStart) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .clipToBounds(),
+        contentAlignment = Alignment.BottomStart
+    ) {
         val ffState = ffmpegViewModel.state is FFmpegStatus.Converting
         val ytState = downloaderViewModel.state is DownloadStatus.Downloading
         HomeCanv(ffColor = ffState, ytColor = ytState)

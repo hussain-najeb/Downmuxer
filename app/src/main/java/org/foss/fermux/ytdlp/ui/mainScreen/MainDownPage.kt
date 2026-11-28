@@ -65,7 +65,12 @@ fun DownloadContent(
     val scope = rememberCoroutineScope()
 
     val doingTask =
-        downloaderViewModel.state is DownloadStatus.LoadingMetadata || downloaderViewModel.state is DownloadStatus.Downloading || downloaderViewModel.state is DownloadStatus.UserArgs || downloaderViewModel.state is DownloadStatus.Completed || downloaderViewModel.state is DownloadStatus.Error
+        downloaderViewModel.state is DownloadStatus.LoadingMetadata ||
+             downloaderViewModel.state is DownloadStatus.Downloading ||
+             downloaderViewModel.state is DownloadStatus.UserArgs ||
+             downloaderViewModel.state is DownloadStatus.Completed ||
+             downloaderViewModel.state is DownloadStatus.Error
+
     val isError = downloaderViewModel.state is DownloadStatus.Error
     val clipboard = LocalClipboard.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -87,9 +92,13 @@ fun DownloadContent(
         onBack = navController::popBackStack,
         firstButton = { navController.navigate(Miscellaneous.DownloaderHistory.route) },
         firstImage = R.drawable.history,
-        snackbarHost = { AppSnackBar(snackbarHostState) }) { innerPadding ->
+        snackbarHost = { AppSnackBar(snackbarHostState) }
+    ) { innerPadding ->
         Box(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).background(FermuxColors.background),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(FermuxColors.background),
         ) {
             Column(
                 modifier = Modifier
@@ -168,9 +177,7 @@ fun DownloadContent(
                                         .size(50.dp)
                                         .padding(end = 2.dp),
                                     transparency = true,
-                                    onClick = {
-                                        downloaderViewModel.downloadUrl = ""
-                                    }
+                                    onClick = { downloaderViewModel.downloadUrl = "" }
                                 )
                             }
                         },
@@ -228,9 +235,7 @@ fun DownloadContent(
                         activeColor = FermuxColors.fermuxErrorCardColor,
                         activeIconColor = FermuxColors.white,
                         onClick = { submitUrl() }
-                    ) // todo. Add a "best" option and more options of download and chnage how he options look,
-                        //  make them two at a time, not one, and remove the description, eveyone kmows what
-                    // 1080 means, make them look better as well
+                    )
                 }
                 Box(
                     modifier = Modifier
@@ -243,7 +248,7 @@ fun DownloadContent(
                         image = R.drawable.sequence,
                         onClick = {
                             navController.navigate(Miscellaneous.SequentialDownloader.route)
-                        } // todo, see why there is an ugly navbar color same as background and not taking the color of the surface
+                        }
                     )
                 }
             }

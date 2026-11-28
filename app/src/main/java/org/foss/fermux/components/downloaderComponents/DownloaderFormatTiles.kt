@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,8 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.foss.fermux.ui.theme.FermuxColors
 
@@ -25,85 +23,76 @@ import org.foss.fermux.ui.theme.FermuxColors
 @Composable
 fun FormatTiles(
     title: String,
-    description: String,
-    shape: Shape = RoundedCornerShape(1.dp),
-    icon: ImageVector? = null,
-    image: Int? = null,
+    modifier: Modifier = Modifier.width(160.dp),
+    shape: Shape = RoundedCornerShape(8.dp),
+    selected: Boolean = false,
     onClick: () -> Unit,
-    content: @Composable (() -> Unit)? = null,
-    leadingContent: @Composable (() -> Unit)? = null,
-    trailingContent: @Composable (() -> Unit)? = null
 ) {
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val isHighlighted = isPressed || selected
 
     val surfaceColor by animateColorAsState(
-        targetValue = if (isPressed) FermuxColors.fermuxActiveButton else FermuxColors.fermuxInActiveButton
+        targetValue = if (isHighlighted) FermuxColors.fermuxActiveButton else FermuxColors.fermuxInActiveButton
     )
     val contentColor by animateColorAsState(
-        targetValue = if (isPressed) FermuxColors.downriver else FermuxColors.white,
-        animationSpec = tween(400),
-        label = "Fermux Container Colors",
+        targetValue = if (isHighlighted) FermuxColors.downriver else FermuxColors.white,
+        animationSpec = tween(400)
     )
 
+
+    Surface(
+        modifier = modifier
+            .padding(2.dp),
+        shape = shape,
+        contentColor = contentColor,
+        interactionSource = interactionSource,
+        onClick = onClick,
+        color = surfaceColor,
+
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
+        ) {
+            Text(
+                text = title,
+                maxLines = 1,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun test26() {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .padding(5.dp)
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            modifier = Modifier.padding(1.dp),
-            shape = shape,
-            contentColor = contentColor,
-            interactionSource = interactionSource,
-            onClick = onClick,
-            color = surfaceColor
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 5.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                icon?.let {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(end = 16.dp)
-                            .size(28.dp)
-                    )
-                }
 
-                if (image != null) {
-                    Icon(
-                        painter = painterResource(id = image),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(start = 8.dp, end = 16.dp)
-                            .size(28.dp)
-                    )
-                }
-                leadingContent?.invoke()
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = if (icon == null && image == null && leadingContent == null) 12.dp else 5.dp)
-                ) {
-                    Text(
-                        text = title,
-                        maxLines = 1,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Text(
-                        text = description,
-                        maxLines = 4,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                content?.invoke()
-            }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FormatTiles(
+                title = "something",
+                shape = RoundedCornerShape(8.dp),
+                onClick = {}
+            )
+
+            FormatTiles(
+                title = "something",
+                shape = RoundedCornerShape(8.dp),
+                onClick = {}
+            )
+
         }
-        trailingContent?.invoke()
     }
 }

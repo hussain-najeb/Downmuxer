@@ -9,14 +9,20 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.video.VideoFrameDecoder
 import kotlinx.coroutines.launch
+import org.foss.fermux.ui.theme.FermuxColors
 import org.foss.fermux.utils.FermuxAppMainScreen
 import org.foss.youtube.next.YoutubeDL
 
@@ -27,7 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+            navigationBarStyle = SystemBarStyle.dark(FermuxColors.systemNavBar.toArgb())
         )
         window.isNavigationBarContrastEnforced = false
         lifecycleScope.launch {
@@ -50,10 +56,19 @@ class MainActivity : ComponentActivity() {
                     }
                     .build()
             }
-            FermuxAppMainScreen(
-                incomingIntent = incomingIntent,
-                onIntentConsumed = { incomingIntent = null }
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                FermuxAppMainScreen(
+                    incomingIntent = incomingIntent,
+                    onIntentConsumed = { incomingIntent = null }
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(FermuxColors.systemNavBar)
+                        .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                )
+            }
         }
     }
 
