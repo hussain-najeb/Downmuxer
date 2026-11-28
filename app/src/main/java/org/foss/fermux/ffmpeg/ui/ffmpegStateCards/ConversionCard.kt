@@ -4,10 +4,7 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,24 +78,23 @@ fun ConversionCard(
                             )
                         }
 
-                        ProgressState.Done -> Column(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .background(
-                                    color = FermuxColors.warmPurple.copy(alpha = 0.75f),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
-                        ) {
-                            Icon(
-                                Icons.Default.Check,
-                                contentDescription = "ffmpeg Success",
-                                modifier = Modifier
-                                    .padding(8.dp)
-                                    .align(Alignment.CenterHorizontally),
-                                tint = FermuxColors.white
-                            )
+                        ProgressState.Done -> {
+                            Column(
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    IconTextButton(
+                                        text = "Play",
+                                        image = R.drawable.play,
+                                        onClick = { outputUri?.let { context.openMedia(it) } }
+                                    )
+                                }
+                            }
                         }
-
                         null -> Unit
                     }
                 }
@@ -118,15 +114,6 @@ fun ConversionCard(
                 activeIconColor = FermuxColors.white,
                 image = if (conversionState == ProgressState.Done) R.drawable.undo else R.drawable.close,
                 onClick = { ffmpegViewModel.cancelButton(context) }
-            )
-
-            IconTextButton(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                text = "Play",
-                enabled = conversionState == ProgressState.Done, // TODO. remove enabled, throw the button inside the thumbnail pictur card and add to it an icon
-                onClick = {
-                    outputUri?.let { context.openMedia(it) }
-                }
             )
 
             IconTextButton(
