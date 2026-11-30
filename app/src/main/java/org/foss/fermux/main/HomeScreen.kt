@@ -6,9 +6,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -134,20 +136,27 @@ fun HomeScreen(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Home",
-            fontFamily = FontFamily.Default,
-            fontWeight = FontWeight.W500,
-            fontSize = 22.sp,
-            color = Color.White,
-            modifier = Modifier.padding(30.dp)
-        )
+
+        Surface(
+            modifier = Modifier.padding(bottom = 5.dp),
+            shape = RoundedCornerShape(8.dp),
+            color = FermuxColors.mutedBlue
+        ) {
+            Text(
+                text = "Home",
+                fontFamily = FontFamily.Default,
+                fontWeight = FontWeight.W500,
+                fontSize = 22.sp,
+                color = Color.White,
+                modifier = Modifier.padding(10.dp)
+            )
+        }
 
         screens.forEach { screen ->
             MainAppCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp, bottom = 8.dp, top = 3.dp),
+                    .padding(start = 5.dp, end = 5.dp, bottom = 2.dp, top = 2.dp),
                 iconModifier = screen.iconModifier,
                 title = screen.title,
                 description = screen.description,

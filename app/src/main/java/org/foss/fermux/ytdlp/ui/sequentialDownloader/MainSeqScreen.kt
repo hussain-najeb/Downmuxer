@@ -1,4 +1,4 @@
-package org.foss.fermux.ytdlp.ui.sequentialDownloader.stateMachine
+package org.foss.fermux.ytdlp.ui.sequentialDownloader
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -16,6 +16,7 @@ import org.foss.fermux.components.generalComponents.SettingAlertDialog
 import org.foss.fermux.settings.logic.DownloaderSettingsViewModel
 import org.foss.fermux.ui.theme.FermuxColors
 import org.foss.fermux.ytdlp.logic.sequentialDownloader.SequentialViewModel
+import org.foss.fermux.ytdlp.ui.sequentialDownloader.stateMachine.SequentialStateMachine
 
 @Composable
 fun SequentialContent(

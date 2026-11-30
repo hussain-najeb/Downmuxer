@@ -33,7 +33,7 @@ import org.foss.fermux.ytdlp.ui.history.History
 import org.foss.fermux.ytdlp.ui.mainScreen.DownloadContent
 import org.foss.fermux.ytdlp.ui.mainScreen.DownloaderArgs
 import org.foss.fermux.ytdlp.ui.sequentialDownloader.SeqLogs
-import org.foss.fermux.ytdlp.ui.sequentialDownloader.stateMachine.SequentialContent
+import org.foss.fermux.ytdlp.ui.sequentialDownloader.SequentialContent
 
 
 sealed interface AppRoute

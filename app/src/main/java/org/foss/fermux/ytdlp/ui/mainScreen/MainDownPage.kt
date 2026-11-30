@@ -108,6 +108,9 @@ fun DownloadContent(
                     .imePadding()
                     .background(FermuxColors.background)
             ) {
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 DownloadUpdateButton(
                     navController,
                     upToDate
@@ -285,8 +288,8 @@ private fun Connections() {
     if (networkDescriptions != null) {
         Text(
             text = networkDescriptions,
-            color = FermuxColors.white,
-            fontSize = 16.sp,
+            color = FermuxColors.offWhiteTextColor,
+            fontSize = 13.sp,
             fontStyle = FontStyle.Italic,
             fontFamily = FontFamily.Default,
             modifier = Modifier.padding(10.dp)

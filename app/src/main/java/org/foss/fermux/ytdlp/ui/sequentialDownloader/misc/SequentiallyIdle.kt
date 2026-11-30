@@ -8,13 +8,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,9 +20,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.foss.fermux.R
 import org.foss.fermux.components.buttons.CancelButton
 import org.foss.fermux.components.buttons.StandardButton
+import org.foss.fermux.components.generalComponents.AppSnackBar
 import org.foss.fermux.ui.theme.FermuxColors
 import org.foss.fermux.ytdlp.logic.oneTimeDownloader.SequentialItem
 import org.foss.fermux.ytdlp.logic.sequentialDownloader.SequentialViewModel
@@ -34,6 +34,9 @@ fun SequentialIdle(
     sequentialViewModel: SequentialViewModel
 ) {
     val context = LocalContext.current
+
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val submittedUrls = sequentialViewModel.downloadUrl
         .map { it.url.trim() }
@@ -149,53 +152,66 @@ fun SequentialIdle(
             .fillMaxSize(),
         contentAlignment = Alignment.BottomCenter
     ) {
-        Surface(
-            shape = RoundedCornerShape(topEnd = 8.dp, topStart = 8.dp),
-            color = FermuxColors.darkPurple,
-            modifier = Modifier.height(88.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                modifier = Modifier
-                    .padding(9.dp)
-                    .fillMaxSize(),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceEvenly
+            AppSnackBar(snackbarHostState)
+            Surface(
+                shape = RoundedCornerShape(topEnd = 8.dp, topStart = 8.dp),
+                color = FermuxColors.darkPurple,
+                modifier = Modifier.height(88.dp)
             ) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.BottomStart
+                Row(
+                    modifier = Modifier
+                        .padding(9.dp)
+                        .fillMaxSize(),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    StandardButton(
-                        modifier = Modifier.padding(5.dp),
-                        image = R.drawable.settings_2,
-                        onClick = sequentialViewModel::showBottomSheet
-                    )
-                }
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.BottomCenter
-                ) {
-                    StandardButton(
-                        modifier = Modifier
-                            .padding(5.dp),
-                        image = R.drawable.download_side_bar,
-                        enabled = true,
-                        onClick = {
-                            sequentialViewModel.startSequentiallyDownloading(context, submittedUrls)
-                        },
-                    )
-                }
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.BottomEnd
-                ) {
-                    StandardButton(
-                        modifier = Modifier.padding(5.dp),
-                        image = R.drawable.add,
-                        onClick = {
-                            sequentialViewModel.downloadUrl.add(SequentialItem())
-                        }
-                    )
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.BottomStart
+                    ) {
+                        StandardButton(
+                            modifier = Modifier.padding(5.dp),
+                            image = R.drawable.settings_2,
+                            onClick = sequentialViewModel::showBottomSheet
+                        )
+                    }
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        StandardButton(
+                            modifier = Modifier
+                                .padding(5.dp),
+                            image = R.drawable.download_side_bar,
+                            enabled = true,
+                            onClick = {
+                                if (submittedUrls.isEmpty()) {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            message = "Empty request",
+                                            duration = SnackbarDuration.Short
+                                        )
+                                    }
+                                } else sequentialViewModel.startSequentiallyDownloading(context, submittedUrls)
+                            },
+                        )
+                    }
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.BottomEnd
+                    ) {
+                        StandardButton(
+                            modifier = Modifier.padding(5.dp),
+                            image = R.drawable.add,
+                            onClick = {
+                                sequentialViewModel.downloadUrl.add(SequentialItem())
+                            }
+                        )
+                    }
                 }
             }
         }
