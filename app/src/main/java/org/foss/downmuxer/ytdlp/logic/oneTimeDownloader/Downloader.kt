@@ -8,13 +8,8 @@ import org.foss.youtube.next.YoutubeDLRequest
 import java.io.File
 import java.util.*
 
-/*
-TODO. I probably need BG-Utils with deno JS runtime with ytdlp PO solver in the main lib, could be a PR and some change, just chuck in the whole thing
-THEMOSTCOMPLETEYTDLPCLIENTINTHEWORLD
- */
 
-
-const val DOWNMUXER_METADATA_MARKER = "DOWNMUXER_METADATA_JSON:"
+const val DOWNMUXER_METADATA_MARKER = "DOWNMUXER_METADATA_JSON:" // not the most efficient, but it sure works
 
 suspend fun downloaderLogic(
     context: Context,

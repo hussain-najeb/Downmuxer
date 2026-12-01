@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
-
+// going to be honest, just trust the process, this was gem 4 neon who actually wrote these, i have little to
+// no interest in writing tests, that's why i believe in the process, just test em raw with an emu either way.
 class YtdlpRequestBuilderTest {
 
     private val testUrl = "https://example.com/watch?v=abc123"

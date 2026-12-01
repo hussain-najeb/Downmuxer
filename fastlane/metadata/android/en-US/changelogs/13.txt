@@ -1,4 +1,4 @@
-Initial public release (v1.0):
+Initial public release (v0.5):
 - yt-dlp media downloader (144p to 4K video and audio quality presets)
 - Quick Downloads from clipboard and Sequential background queue
 - On-device FFmpeg converter for video, audio, and image formats

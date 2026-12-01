@@ -119,7 +119,7 @@ android {
         }
     }
 
-    // Workaround for AGP/Kotlin 2.4.21 FIR Lint crash in lintVitalAnalyzeRelease
+    // Workaround for AGP/Kotlin 2.4.21 FIR Lint crash in lintVitalAnalyzeRelease, i forgot what it was for, just don't touch it
     lint {
         checkReleaseBuilds = false
     }
@@ -140,6 +140,9 @@ androidComponents {
                     ?.identifier
             } else {
                 abiFilterList.singleOrNull()
+            }
+            if (variant.buildType == "release" && abi == "x86_64") {
+                output.enabled.set(false)
             }
             val abiCode = abiCodes[abi] ?: 0
             output.versionCode.set(baseVersionCode * 10 + abiCode)
