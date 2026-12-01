@@ -1,0 +1,309 @@
+package org.foss.downmuxer.ytdlp.ui.mainScreen
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import kotlinx.coroutines.launch
+import org.foss.downmuxer.R
+import org.foss.downmuxer.components.generalComponents.AppSnackBar
+import org.foss.downmuxer.components.generalComponents.MediumTopBarScaffold
+import org.foss.downmuxer.components.generalComponents.ModularSegmentedButtons
+import org.foss.downmuxer.components.generalComponents.ModularSlider
+import org.foss.downmuxer.components.settingsComponents.SettingsSwitch
+import org.foss.downmuxer.components.settingsComponents.TileOptions
+import org.foss.downmuxer.settings.logic.DownloaderSettingsViewModel
+import org.foss.downmuxer.settings.logic.InfoListClass
+import org.foss.downmuxer.settings.logic.TilePosition
+import org.foss.downmuxer.ui.theme.DownmuxerColors
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.AudioFormat
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.ThumbnailFormat
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.VideoFormat
+
+
+@Composable
+fun DownloaderArgs(navController: NavController) {
+    val downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel()
+
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val playlist = settings.playlistStatus
+    val sleepRequest = settings.sleepRequest
+    val thumbnail = settings.embedThumbnail
+    val videoFormats = settings.videoFormat
+    val audioFormats = settings.audioFormat
+    val thumbnailFormat = settings.thumbnailFormat
+    val videoComp = settings.videoComp
+    val retries = settings.retries
+    val fragRetries = settings.fragRetries
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val highlight = SpanStyle(color = DownmuxerColors.warmBlue, fontStyle = FontStyle.Italic)
+    val normalText = SpanStyle(color = DownmuxerColors.white)
+
+    val args = listOf(
+        InfoListClass(
+            title = "Reset Arguments",
+            description = "Reset the arguments to their original state",
+            image = R.drawable.restore,
+            onClick = {
+                scope.launch {
+                    val oldArg = downloaderSettingsViewModel.resetArguments()
+                    val result = snackbarHostState.showSnackbar(
+                        message = "Settings Reset",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Short
+                    )
+                    if (result == SnackbarResult.ActionPerformed) downloaderSettingsViewModel.restoreArguments(oldArg)
+                }
+            },
+            position = TilePosition.TOP
+        ),
+        InfoListClass(
+            title = "Set Audio Format",
+            description = "Set the format of the audio for downloads. current format is ${audioFormats.audioFormats}",
+            image = R.drawable.audio_file,
+            dialogAppearance = true,
+            dialogTitle = "Audio Formats",
+            dialogDescription = "You can change the audio format when downloading media via the selections.",
+            dialogImage = R.drawable.audio_file,
+            dialogContent = {
+                ModularSegmentedButtons(
+                    optionsList = AudioFormat.entries.map { it to it.audioFormats },
+                    selectedOption = audioFormats,
+                    onSelected =  downloaderSettingsViewModel::setAudioFormat
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Set Video Format",
+            description = "This option sets the format of the video when downloading. current is ${videoFormats.videoFormat}",
+            image = R.drawable.file_video,
+            dialogAppearance = true,
+            dialogTitle = "Video Formats",
+            dialogDescription = "You can change the video format when downloading media via the selections.",
+            dialogImage = R.drawable.file_video,
+            dialogContent = {
+                ModularSegmentedButtons(
+                    optionsList = VideoFormat.entries.map { it to it.videoFormat },
+                    selectedOption = videoFormats,
+                    onSelected = downloaderSettingsViewModel::setVideoFormat
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Video Compatibility",
+            description = "Re-encodes the media to enforce video formats",
+            image = R.drawable.re_encodes,
+            liner = true,
+            dialogAppearance = true,
+            dialogTitle = "Compatibility Mode",
+            dialogDescription = "Be careful, this setting is more reliable but EXTREMELY slow and CPU intensive, do not panic if the progress looks stuck, that's ffmpeg doing the conversion.",
+            dialogImage = R.drawable.re_encodes,
+            content = {
+                SettingsSwitch(
+                    checked = videoComp,
+                    onCheckedChange = downloaderSettingsViewModel::setVideoComp
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Set Thumbnail Format",
+            description = "Set the format of the thumbnail when downloading. current format is ${thumbnailFormat.thumbnailFormat.ifEmpty { "off" }}",
+            image = R.drawable.file_image,
+            dialogAppearance = true,
+            dialogTitle = "Thumbnail Formats",
+            dialogDescription = "You can change the thumbnail format when downloading media via the selections.",
+            dialogImage = R.drawable.file_image,
+            dialogContent = {
+                ModularSegmentedButtons(
+                    optionsList = ThumbnailFormat.entries.map { it to it.thumbnailFormat },
+                    selectedOption = thumbnailFormat,
+                    onSelected = downloaderSettingsViewModel::setThumbnailFormat
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = if (thumbnail) "Uncut Thumbnail" else "Cut Thumbnail",
+            description = if (thumbnail) "The thumbnail of the downloaded media will be embedded and saved"
+            else "The thumbnail of the downloaded media will be removed and won't be saved",
+            image = if (thumbnail) R.drawable.scissors_off else R.drawable.scissors_on,
+            content = {
+                SettingsSwitch(
+                    checked = thumbnail, onCheckedChange = downloaderSettingsViewModel::setEmbedThumbnail
+                )
+            },
+            liner = true,
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Set Retries",
+            description = "Set the amount of retries that ytdlp does when downloading",
+            dialogAppearance = true,
+            dialogTitle = "Retry Attempts",
+            specialDescription = buildAnnotatedString {
+                withStyle(normalText) { append("This is a") }
+                withStyle(highlight) { append(" yt-dlp ") }
+                withStyle(normalText) { append("flag that sets the amount of times") }
+                withStyle(highlight) { append(" yt-dlp ") }
+                withStyle(normalText) { append("does when there is any networking errors.") }
+            },
+            dialogImage = R.drawable.yt_dlp,
+            image = R.drawable.retry,
+            dialogContent = {
+                ModularSlider(
+                    sliderKey = retries,
+                    trackSteps = 3,
+                    trackRange = 10f..50f,
+                    onOptionSelected = downloaderSettingsViewModel::setRetries
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Set Fragment Retries",
+            description = "The amount of retries when downloading a fragment when using hls or aria2",
+            image = R.drawable.fragment_mid,
+            dialogAppearance = true,
+            dialogTitle = "Fragment Retries",
+            specialDescription = buildAnnotatedString {
+                withStyle(normalText) { append("A flag for") }
+                withStyle(highlight) { append(" yt-dlp ") }
+                withStyle(normalText) { append("that set the retries for each fragment before") }
+                withStyle(highlight) { append(" yt-dlp ") }
+                withStyle(normalText) { append("gives up from trying to download the fragment and skips to the next.") }
+            },
+            dialogImage = FragImage(
+                fragments = fragRetries,
+                small = R.drawable.fragment_small,
+                smallMid = R.drawable.fragment_midsmall,
+                mid = R.drawable.fragment_mid,
+                midLarge = R.drawable.fragment_midlarge,
+                large = R.drawable.fragment_large
+            ),
+            dialogContent = {
+                ModularSlider(
+                    sliderKey = fragRetries,
+                    trackSteps = 3,
+                    trackRange = 10f..50f,
+                    onOptionSelected = downloaderSettingsViewModel::setFragRetries
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Sleep Duration",
+            description = "Sleep request is a flag for delayed download between each request",
+            icon = if (sleepRequest > 0) Icons.Filled.Flag else Icons.Outlined.Flag,
+            dialogAppearance = true,
+            dialogTitle = "Sleep Duration",
+            dialogImage = R.drawable.flag_full,
+            specialDescription = buildAnnotatedString {
+                withStyle(normalText) { append("You can set the amounts of seconds in the slider, each number is a second that gets added between each ") }
+                withStyle(highlight) { append("yt-dlp ") }
+                withStyle(normalText) { append("request") }
+            },
+            dialogContent = {
+                ModularSlider(
+                    sliderKey = sleepRequest,
+                    trackSteps = 4,
+                    trackRange = 0f..5f,
+                    onOptionSelected = downloaderSettingsViewModel::setSleepRequest
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = if (playlist) "Playlist On" else "Playlist Off",
+            description = if (playlist) "Playlists will be downloaded when the url is copied from a playlist" else "Playlists will not be downloaded when the url is copied from a playlist",
+            image = if (playlist) R.drawable.playlist_on else R.drawable.playlist_off,
+            content = {
+                SettingsSwitch(
+                    checked = playlist, onCheckedChange =  downloaderSettingsViewModel::setPlaylistState
+                )
+            },
+            liner = true,
+            position = TilePosition.BOTTOM
+        )
+    )
+
+    MediumTopBarScaffold(
+        title = "Arguments",
+        onBack = navController::popBackStack,
+        snackbarHost = { AppSnackBar(snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .fillMaxSize()
+                .background(DownmuxerColors.background),
+        ) {
+            args.forEach { option ->
+                TileOptions(
+                    title = option.title,
+                    description = option.description,
+                    activeColor = option.activeColor,
+                    contentColor = option.contentColor,
+                    image = option.image,
+                    icon = option.icon,
+                    onClick = { option.onClick?.invoke() },
+                    content = option.content,
+                    trailingContent = option.trailingContent,
+                    shape = option.position.TileShaper(),
+                    dialogShow = option.dialogAppearance,
+                    dialogTitle = option.dialogTitle,
+                    dialogDescription = option.dialogDescription,
+                    specialDescription = option.specialDescription,
+                    dialogImage = option.dialogImage,
+                    dialogContent = option.dialogContent,
+                    liner = option.liner
+                )
+            }
+            Spacer(modifier = Modifier.padding(top = 10.dp))
+        }
+    }
+}
+
+@Composable
+fun FragImage(
+    fragments: Int,
+    small: Int,
+    smallMid: Int,
+    mid: Int,
+    midLarge: Int,
+    large: Int
+): Int = when (fragments) {
+    10 -> small
+    20 -> smallMid
+    30 -> mid
+    40 -> midLarge
+    50 -> large
+    else -> small
+}

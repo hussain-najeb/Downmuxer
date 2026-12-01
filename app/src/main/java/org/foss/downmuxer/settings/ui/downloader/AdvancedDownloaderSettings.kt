@@ -1,0 +1,358 @@
+package org.foss.downmuxer.settings.ui.downloader
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import kotlinx.coroutines.launch
+import org.foss.downmuxer.R
+import org.foss.downmuxer.components.downloaderComponents.ModularFilterChip
+import org.foss.downmuxer.components.generalComponents.ModularSegmentedButtons
+import org.foss.downmuxer.components.settingsComponents.SettingsSwitch
+import org.foss.downmuxer.components.settingsComponents.TileOptions
+import org.foss.downmuxer.settings.logic.DownloaderSettingsViewModel
+import org.foss.downmuxer.settings.logic.InfoListClass
+import org.foss.downmuxer.settings.logic.TilePosition
+import org.foss.downmuxer.ui.theme.DownmuxerColors
+import org.foss.downmuxer.utils.Miscellaneous
+import org.foss.downmuxer.utils.clearCache
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.Aria2NextMode
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.Connectivity
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.ExternalDownloaders
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.IpvConnection
+import org.foss.downmuxer.ytdlp.ui.quickDownloads.QuickDownloadSettingQuality
+
+@Composable
+fun AdvancedDownloaderSettings(
+    downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel(),
+    navController: NavController,
+    snackbarHostState: SnackbarHostState
+) {
+    val context = LocalContext.current
+
+    // DataStore vals
+    val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
+    val sponsorBlock = settings.sponsorBlock
+    val sponsorBlockCategories = settings.sponsorBlockCategories
+    val quickJS = settings.quickJS
+    val fingerprint = settings.fingerprinting
+    val quickDownloads = settings.quickDownloads
+    val aria2Mode = settings.aria2NextMode
+    val externalDownloaders = settings.externalDownloaders
+    val aria2cEnabled = externalDownloaders == ExternalDownloaders.Disabled
+    val externalDownloadersEnabled = aria2Mode == Aria2NextMode.Disabled
+    val wifi = settings.wifi
+    val ipv = settings.ipvConnection
+    // Miscellaneous vals/funs
+    val scope = rememberCoroutineScope()
+    val highlight = SpanStyle(color = DownmuxerColors.warmBlue, fontStyle = FontStyle.Italic)
+    val strongText = SpanStyle(color = DownmuxerColors.downmuxerLightErrorTextColor)
+    val normalText = SpanStyle(color = DownmuxerColors.white)
+
+
+    val advancedSettings = listOf(
+        InfoListClass(
+            title = "Reset Downloader Settings",
+            description = "Reset downloader settings",
+            image = R.drawable.restore,
+            onClick = {
+                scope.launch {
+                    val oldSettings = downloaderSettingsViewModel.resetDownloaderSettings()
+                    val result = snackbarHostState.showSnackbar(
+                        message = "Settings Reset",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Long
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        downloaderSettingsViewModel.restoreDownloaderSettings(oldSettings)
+                    }
+                }
+            },
+            position = TilePosition.TOP
+        ),
+        InfoListClass(
+            title = "Connection Type",
+            description = "Use different connections for the downloader",
+            image = R.drawable.network,
+            dialogAppearance = true,
+            dialogTitle = "Connection Types",
+            dialogImage = R.drawable.network,
+            dialogDescription = "You can change each connection type to the one you prefer or is available to you.",
+            dialogContent = {
+                ModularSegmentedButtons(
+                    optionsList = listOf(
+                        Connectivity.Any to "Default",
+                        Connectivity.Wifi to "Wifi",
+                        Connectivity.Cellular to "Cellular"
+                    ),
+                    selectedOption = wifi,
+                    onSelected = downloaderSettingsViewModel::setWifi
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Change IPV settings",
+            description = "Change the IPV connection type",
+            image = R.drawable.ipv,
+            dialogAppearance = true,
+            dialogTitle = "IPV Types",
+            dialogImage = R.drawable.ipv,
+            dialogDescription = "You can change each IPV connection to the one you prefer or is available to you.",
+            dialogContent = {
+                ModularSegmentedButtons(
+                    optionsList = listOf(
+                        IpvConnection.Disabled to "Default",
+                        IpvConnection.Ipv4 to "IPV4",
+                        IpvConnection.Ipv6 to "IPV6"
+                    ),
+                    selectedOption = ipv,
+                    onSelected = downloaderSettingsViewModel::setIpvConnection
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "SponsorBlock",
+            description = "SponsorBlock API integration for yt-dlp",
+            image = R.drawable.sponsorblock,
+            liner = true,
+            dialogAppearance = true,
+            dialogTitle = "SponsorBlock",
+            dialogImage = R.drawable.sponsorblock,
+            dialogDescription = "Set any SponsorBlock flag to cut out from the media you will download.",
+            content = {
+                SettingsSwitch(
+                    modifier = Modifier.padding(2.dp),
+                    checked = sponsorBlock,
+                    onCheckedChange = downloaderSettingsViewModel::setSponsorBlock
+                )
+            },
+            dialogContent = {
+                ModularFilterChip(
+                    enabled = sponsorBlock,
+                    optionList = listOf(
+                        "sponsor" to "Skip Sponsor",
+                        "selfpromo" to "Self Promo",
+                        "intro" to "Intro",
+                        "outro" to "Outro",
+                        "preview" to "Preview/Recap"
+                    ),
+                    selectedOptions = sponsorBlockCategories,
+                    onSelected = downloaderSettingsViewModel::setSponsorBlockCategories
+
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Yt-dlp Arguments",
+            description = "Press to view all the arguments that ytdlp has for downloads that are more specialized than this high-level tab",
+            image = R.drawable.parentheses,
+            position = TilePosition.MIDDLE,
+            route = Miscellaneous.DownloaderArgs
+        ),
+        InfoListClass(
+            title = "Aria2-Next",
+            description = "Another option instead of the default fragment downloader",
+            image = R.drawable.layers,
+            dialogAppearance = true,
+            dialogImage = R.drawable.layers,
+            dialogTitle = "Aria2-Next settings",
+            specialDescription = buildAnnotatedString {
+                withStyle(normalText) { append("You") }
+                withStyle(strongText) { append(" MUST") }
+                withStyle(normalText) { append(" disable your chosen ") }
+                withStyle(highlight) { append("HLS ") }
+                withStyle(normalText) { append("option, so you can use these options.\n\n Use") }
+                withStyle(highlight) { append(" 'Edge Case'") }
+                withStyle(normalText) { append(" when using ") }
+                withStyle(highlight) { append("Aria2-Next ") }
+                withStyle(normalText) { append("and downloading media at the highest setting.") }
+            },
+            dialogContent = {
+                ModularSegmentedButtons(
+                    enabled = aria2cEnabled,
+                    optionsList = listOf(
+                        Aria2NextMode.Disabled to "Disabled",
+                        Aria2NextMode.EdgeCaseOnly to "Edge Case",
+                        Aria2NextMode.Always to "Enabled"
+                    ),
+                    selectedOption = aria2Mode,
+                    onSelected = downloaderSettingsViewModel::setAria2NextMode
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Yt-dlp HLS Options",
+            description = "HLS options for fragment download",
+            image = R.drawable.aria2_hls,
+            dialogAppearance = true,
+            dialogTitle = "HLS options",
+            specialDescription = buildAnnotatedString {
+                withStyle(highlight) { append("HLS ") }
+                withStyle(normalText) { append("options are essential for fragment downloading, the native ") }
+                withStyle(highlight) { append("HLS ") }
+                withStyle(normalText) { append("that comes with ") }
+                withStyle(highlight) { append("yt-dlp ") }
+                withStyle(normalText) { append("is excellent, but there are options such as ") }
+                withStyle(highlight) { append("FFmpeg\n\n") }
+                withStyle(highlight) { append("FFmpeg") }
+                withStyle(normalText) { append(" comes with ") }
+                withStyle(highlight) { append("TLS/HTTP ") }
+                withStyle(normalText) { append("support, or ") }
+                withStyle(highlight) { append("Aria2-Next ") }
+                withStyle(normalText) { append("that comes as a separate setting.") }
+            },
+            dialogImage = R.drawable.aria2_hls,
+            dialogContent = {
+                ModularSegmentedButtons(
+                    enabled = externalDownloadersEnabled,
+                    optionsList = ExternalDownloaders.entries.map { it to it.external },
+                    selectedOption = externalDownloaders,
+                    onSelected = downloaderSettingsViewModel::setExternalDownloaders
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Impersonation",
+            description = "Enabling impersonation makes yt-dlp requests look like a real browser",
+            image = if (fingerprint) R.drawable.impersonation_on else R.drawable.impersonation_off,
+            liner = true,
+            content = {
+                SettingsSwitch(
+                    modifier = Modifier.padding(2.dp),
+                    checked = fingerprint,
+                    onCheckedChange = downloaderSettingsViewModel::setFingerprint
+                )
+            },
+            dialogAppearance = true,
+            dialogTitle = "Impersonation?",
+            specialDescription = buildAnnotatedString {
+                withStyle(normalText) { append("This setting uses ") }
+                withStyle(highlight) { append("curl_cffi") }
+                withStyle(normalText) { append(" and ") }
+                withStyle(highlight) { append("curl-impersonate") }
+                withStyle(normalText) { append(" to make") }
+                withStyle(highlight) { append(" yt-dlp") }
+                withStyle(normalText) { append(" requests seem like a normal browser and not a bot request\n\n") }
+                withStyle(normalText) { append("TLS is increasingly important in today's internet, This setting supports") }
+                withStyle(highlight) { append(" all relevant Android ABI's") }
+                withStyle(normalText) { append(".") }
+            },
+            dialogImage = R.drawable.impersonation_on,
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Quick Downloads",
+            description = "The button in the downloader card at the home page",
+            image = R.drawable.speed,
+            liner = true,
+            content = {
+                SettingsSwitch(
+                    modifier = Modifier.padding(2.dp),
+                    checked = quickDownloads,
+                    onCheckedChange = downloaderSettingsViewModel::setQuickDownloads
+                )
+            },
+            dialogAppearance = true,
+            dialogTitle = "Quick Downloads?",
+            specialDescription = buildAnnotatedString {
+                withStyle(normalText) { append("When the ") }
+                withStyle(highlight) { append("Quick Downloads ") }
+                withStyle(normalText) {
+                    append("button is pressed it takes the Url from your clipboard and downloads the media right away without additional configuration.\n\n")
+                    append("You can configure the ")
+                }
+                withStyle(highlight) { append("Quick Downloads ") }
+                withStyle(normalText) { append("beforehand, specify the format, resolution, or audio quality, so it's the default when pressing the ") }
+                withStyle(highlight) { append("Quick Downloads ") }
+                withStyle(normalText) { append("button.") }
+            },
+            dialogImage = R.drawable.speed,
+            dialogContent = {
+                QuickDownloadSettingQuality(downloaderSettingsViewModel)
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Quick JS Engine",
+            description = "JavaScript engine for yt-dlp",
+            image = if (quickJS) R.drawable.flash_on else R.drawable.flash_off,
+            liner = true,
+            dialogAppearance = true,
+            dialogTitle = "QuickJS NG?",
+            specialDescription = buildAnnotatedString {
+                withStyle(normalText) { append("This setting uses ") }
+                withStyle(highlight) { append("QuickJsNG") }
+                withStyle(normalText) { append(", NG here means Next Gen, which is an improved version of the old QuickJs.") }
+                withStyle(normalText) { append("\n\n Due to the nature of Youtube, this JS runtime is recommended by ") }
+                withStyle(highlight) { append("yt-dlp") }
+                withStyle(normalText) { append(" to solve JS challenges, this should make Youtube downloads much more reliable.") }
+            },
+            dialogImage = R.drawable.javascript,
+            content = {
+                SettingsSwitch(
+                    modifier = Modifier.padding(2.dp),
+                    checked = quickJS,
+                    onCheckedChange = downloaderSettingsViewModel::setQuickJS
+                )
+            },
+            position = TilePosition.MIDDLE
+        ),
+        InfoListClass(
+            title = "Clearing Cache",
+            description = "Clearing cache for the app",
+            image = R.drawable.eraser,
+            onClick = {
+                context.clearCache()
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Cache Cleared",
+                        duration = SnackbarDuration.Short
+                    )
+                }
+            },
+            position = TilePosition.BOTTOM
+        )
+    )
+    advancedSettings.forEach { setting ->
+        TileOptions(
+            title = setting.title,
+            description = setting.description,
+            activeColor = setting.activeColor,
+            contentColor = setting.contentColor,
+            shape = setting.position.TileShaper(),
+            icon = setting.icon,
+            image = setting.image,
+            content = setting.content,
+            liner = setting.liner,
+            trailingContent = setting.trailingContent,
+            onClick = {
+                setting.onClick?.invoke()
+                setting.route?.let { navController.navigate(it) }
+            },
+            dialogShow = setting.dialogAppearance,
+            dialogTitle = setting.dialogTitle,
+            dialogDescription = setting.dialogDescription,
+            specialDescription = setting.specialDescription,
+            dialogImage = setting.dialogImage,
+            dialogContent = setting.dialogContent
+        )
+    }
+}

@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Fermux"
+rootProject.name = "Downmuxer"
 include(":app")

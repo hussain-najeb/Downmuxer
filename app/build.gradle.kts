@@ -23,7 +23,7 @@ val abiCodes = mapOf(
 )
 
 android {
-    namespace = "org.foss.fermux"
+    namespace = "org.foss.downmuxer"
     compileSdk = 37
 
     if (keystorePropertiesFile.exists()) {
@@ -57,7 +57,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.foss.fermux"
+        applicationId = "org.foss.downmuxer"
         minSdk = 29
 
         //noinspection EditedTargetSdkVersion

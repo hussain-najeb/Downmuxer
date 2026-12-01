@@ -1,0 +1,355 @@
+package org.foss.downmuxer.ffmpeg.logic
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.work.*
+import androidx.work.ListenableWorker.Result.failure
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
+import org.foss.downmuxer.R
+import org.foss.downmuxer.dataStore.DataStoreFFmpegSettings
+import org.foss.downmuxer.dataStore.FFmpegSettingsRepo
+import org.foss.downmuxer.main.MainActivity
+import org.foss.downmuxer.settings.logic.buildFFmpegArgs
+import org.foss.downmuxer.utils.copyFileToDownloads
+import org.foss.youtube.next.YoutubeDL
+import java.io.BufferedReader
+import java.io.File
+import java.io.InputStreamReader
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.roundToInt
+
+class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    private val ffmpegWorkNotif: NotificationManager
+        get() = applicationContext.getSystemService(
+            Context.NOTIFICATION_SERVICE
+        ) as NotificationManager
+
+    private fun createFFmpegForegroundInfo(): ForegroundInfo {
+
+        return ForegroundInfo(
+            FFMPEG_NOTIFICATION_ID,
+            createFFmpegNotif(
+                progress = null,
+                text = "Conversion started..."
+            ),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        )
+    }
+
+    private val routeSetup = Intent(
+        Intent.ACTION_VIEW,
+        "downmuxer://converter".toUri(),
+        applicationContext,
+        MainActivity::class.java
+    ).apply {
+        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+    }
+
+    private val openRoute = PendingIntent.getActivity(
+        applicationContext,
+        id.hashCode(),
+        routeSetup,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    private fun canPostNotifications(): Boolean =
+        Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(
+            applicationContext,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+    private fun showSuccess(displayName: String) {
+        if (!canPostNotifications()) return
+        createFFmpegNotifChannel()
+        val notification = NotificationCompat.Builder(
+            applicationContext,
+            FFMPEG_CHANNEL_ID
+        )
+            .setSmallIcon(R.drawable.ffmpeg)
+            .setContentTitle("Conversion complete")
+            .setContentText("Saved $displayName — tap to view")
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openRoute)
+            .build()
+        NotificationManagerCompat.from(applicationContext)
+            .notify(FFMPEG_RESULT_NOTIFICATION_ID, notification)
+    }
+
+    private fun showFailure(message: String) {
+        if (!canPostNotifications()) return
+        createFFmpegNotifChannel()
+        val notification = NotificationCompat.Builder(
+            applicationContext,
+            FFMPEG_CHANNEL_ID
+        )
+            .setSmallIcon(R.drawable.ffmpeg)
+            .setContentTitle("Conversion failed, tap to view")
+            .setContentText(message.take(120))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openRoute)
+            .build()
+        NotificationManagerCompat.from(applicationContext)
+            .notify(FFMPEG_RESULT_NOTIFICATION_ID, notification)
+    }
+
+    private fun createFFmpegNotif(
+        progress: Int?,
+        text: String
+    ): Notification {
+        createFFmpegNotifChannel()
+        val canceller = WorkManager
+            .getInstance(applicationContext)
+            .createCancelPendingIntent(id)
+
+        return NotificationCompat.Builder(
+            applicationContext,
+            FFMPEG_CHANNEL_ID
+        ).setSmallIcon(R.drawable.ffmpeg)
+            .setContentTitle("Converting...")
+            .setContentText(text.take(120))
+            .setProgress(
+                100,
+                progress ?: 0,
+                progress == null
+            )
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setContentIntent(openRoute)
+            .addAction(
+                R.drawable.cancel_buttons,
+                "Cancel Conversion",
+                canceller
+            ).build()
+    }
+
+    private fun createFFmpegNotifChannel() {
+        val channel = NotificationChannel(
+            FFMPEG_CHANNEL_ID,
+            "Converter",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "Shows the current conversion"
+        }
+        ffmpegWorkNotif.createNotificationChannel(channel)
+    }
+
+    companion object {
+        private const val FFMPEG_NOTIFICATION_ID = 1002
+        private const val FFMPEG_RESULT_NOTIFICATION_ID = 1004
+        private const val FFMPEG_CHANNEL_ID = "Converter_Notif"
+    }
+
+    override suspend fun doWork(): Result {
+
+        setForeground(
+            createFFmpegForegroundInfo()
+        )
+
+        return try {
+
+            val ffmpegSettings: FFmpegSettingsRepo = DataStoreFFmpegSettings(applicationContext)
+            val prefs = ffmpegSettings.settings.first().toUserPrefs()
+
+            val targetFormatName = inputData.getString("TARGET_FORMAT")
+                ?: return failure(workDataOf("error" to "Missing TARGET_FORMAT in input data"))
+            val targetFormat = FFmpegTargetFormat.valueOf(targetFormatName)
+
+            val tempFile = File(applicationContext.cacheDir, "input_${id}.tmp")
+            val outputFile = File(applicationContext.cacheDir, "output_${id}.${targetFormat.workerFile}")
+
+
+            try {
+
+                val fileUriInput = inputData.getString("FFMPEG_URI_FILE")
+                    ?: return failure(workDataOf("error" to "Missing FFMPEG_URI_FILE in input data"))
+                val originalName = inputData.getString("ORIGINAL_FILE_NAME") ?: "Converted_to_$id"
+                val baseName = originalName.substringBeforeLast(".")
+                val displayName = "$baseName.${targetFormat.workerFile}"
+
+                val args = buildFFmpegArgs(targetFormat, prefs)
+
+                val uriFile = fileUriInput.toUri()
+
+                applicationContext.contentResolver.openInputStream(uriFile)?.use { inputStream ->
+                    tempFile.outputStream().use { outputStream ->
+                        inputStream.copyTo(outputStream)
+                    }
+                }
+                    ?: return failure(workDataOf("error" to "Could not open input stream for $uriFile, permission may have been lost"))
+
+                YoutubeDL.initializeLib(applicationContext)
+                val ffmpegBinary = YoutubeDL.getFFmpegBinary()
+                val ffprobeBinary = YoutubeDL.getFFprobeBinary()
+                val ffmpegLibraryPath = YoutubeDL.getFFLibPath()
+
+                if (!ffmpegBinary.exists() || !ffprobeBinary.exists()) {
+                    Log.d("ffmpegBinary", "FFmpeg lib binaries not found at: $ffmpegBinary, $ffprobeBinary")
+                    return failure(
+                        workDataOf("error" to "ffmpeg lib binary not found")
+                    )
+                }
+
+                @OptIn(InternalCoroutinesApi::class)
+                suspend fun registerProcessCancellation(process: Process): DisposableHandle {
+                    return currentCoroutineContext()[Job]!!
+                        .invokeOnCompletion(
+                            onCancelling = true,
+                            invokeImmediately = true
+                        ) { cause ->
+                            if (cause is CancellationException) {
+                                process.destroy()
+                            }
+                        }
+                }
+
+                val ffprobeInfo = ffprobeProgress(
+                    ffprobeBinary,
+                    tempFile,
+                    ffmpegLibraryPath
+                )
+
+                val process = withContext(Dispatchers.IO) {
+                    ProcessBuilder(
+                        buildList {
+                            add(ffmpegBinary.absolutePath)
+                            add("-progress")
+                            add("pipe:1")
+                            add("-nostats")
+                            add("-hwaccel")
+                            add("none")
+                            add("-i")
+                            add(tempFile.absolutePath)
+                            addAll(args)
+                            add("-y")
+                            add(outputFile.absolutePath)
+                        }
+                    ).apply {
+                        environment()["LD_LIBRARY_PATH"] = ffmpegLibraryPath
+                        redirectErrorStream(true)
+                    }.start()
+
+                }
+                val cancellationHandle = registerProcessCancellation(process)
+
+                try {
+                    val output = StringBuilder()
+                    withContext(Dispatchers.IO) {
+                        BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                            var line: String?
+                            var lastUpdateAt = 0L
+                            var currentProgress = 0f
+
+                            while (reader.readLine().also { line = it } != null) {
+                                val logOutput = line!!
+                                output.appendLine(logOutput)
+                                Log.d("Downmuxer FFmpeg Output", logOutput)
+                                val now = System.currentTimeMillis()
+                                var progressDoneSign = false
+
+                                val separator = logOutput.indexOf("=")
+                                if (separator > 0) {
+                                    val progressKey = logOutput.substring(0, separator)
+                                    val progressValue = logOutput.substring(separator + 1)
+
+                                    when (progressKey) {
+                                        "out_time_us", "out_time_ms" -> {
+                                            val processedTime = progressValue.toLongOrNull()
+                                            if (processedTime != null && ffprobeInfo != null && ffprobeInfo > 0L) {
+                                                currentProgress = (
+                                                     processedTime.toDouble() / ffprobeInfo.toDouble() * 100.0
+                                                     ).toFloat().coerceIn(0f, 99.9f)
+                                            }
+                                        }
+
+                                        "progress" -> {
+                                            if (progressValue == "end") {
+                                                currentProgress = 100f
+                                                progressDoneSign = true
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (now - lastUpdateAt >= 500L || progressDoneSign) {
+                                    lastUpdateAt = now
+                                    setProgress(
+                                        workDataOf(
+                                            "progress" to currentProgress,
+                                            "line" to logOutput,
+                                        )
+                                    )
+                                    ffmpegWorkNotif.notify(
+                                        FFMPEG_NOTIFICATION_ID,
+                                        createFFmpegNotif(
+                                            progress = currentProgress.roundToInt(),
+                                            text = logOutput
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    val exitCode = withContext(Dispatchers.IO) {
+                        process.waitFor()
+                    }
+                    if (exitCode == 0) {
+                        withContext(Dispatchers.IO) {
+                            val copied = copyFileToDownloads(
+                                applicationContext,
+                                outputFile,
+                                displayName,
+                                subFolder = "downmuxer/converter"
+                            )
+                            showSuccess(displayName)
+                            Result.success(workDataOf("outputFile" to copied.uri.toString()))
+                        }
+                    } else {
+                        val logs = output.toString().take(8_000)
+                        Log.d("downmuxerFFmpeg", "FFmpeg failed with rc: $exitCode\n$logs")
+                        showFailure("FFmpeg exited with code $exitCode")
+                        failure(workDataOf("error" to logs))
+                    }
+                } finally {
+                    cancellationHandle.dispose()
+                    if (process.isAlive) {
+                        process.destroyForcibly()
+                    }
+                }
+            } catch (e: CancellationException) {
+                Log.e("downmuxerFFmpeg", "FFmpeg conversion cancelled id=$id", e)
+                throw e
+            } finally {
+                if (tempFile.exists()) tempFile.delete()
+                if (outputFile.exists()) outputFile.delete()
+            }
+        } catch (e: Exception) {
+            Log.e("downmuxerFFmpeg", "FFmpeg worker crashed", e)
+            val error = e.message
+                ?.take(4_000)
+                ?: "FFmpeg logging failed"
+            showFailure(error)
+            failure(workDataOf("error" to error))
+        }
+    }
+}

@@ -1,0 +1,105 @@
+package org.foss.downmuxer.components.buttons
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.foss.downmuxer.ui.theme.DownmuxerColors
+
+@Composable
+fun AppTextButton(
+    modifier: Modifier = Modifier,
+    text: String,
+    activeColor: Color = DownmuxerColors.downriver,
+    inActiveColor: Color = DownmuxerColors.white,
+    onClick: () -> Unit
+) {
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val textColor by animateColorAsState(
+        targetValue = if (isPressed) activeColor else inActiveColor,
+        animationSpec = tween(150)
+    )
+
+    val containerColor by animateColorAsState(
+        targetValue = if (isPressed) DownmuxerColors.skyBlue else DownmuxerColors.mutedBlue,
+        animationSpec = tween(150)
+    )
+
+    val buttonAnimation by animateFloatAsState(
+        targetValue = if (isPressed) 0.90f else 1.0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
+    )
+
+    OutlinedButton(
+        modifier = modifier.graphicsLayer {
+            scaleX = buttonAnimation
+            scaleY = buttonAnimation
+        }
+            .wrapContentSize(),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 12.dp,
+            pressedElevation = 0.dp,
+            focusedElevation = 3.dp,
+            hoveredElevation = 5.dp,
+            disabledElevation = 0.dp
+        ),
+        shape = RoundedCornerShape(8.dp),
+        contentPadding = PaddingValues(0.dp),
+        border = BorderStroke(1.dp, DownmuxerColors.transparent),
+        colors = ButtonDefaults.textButtonColors(
+            containerColor = containerColor,
+            contentColor = DownmuxerColors.white
+        ),
+        interactionSource = interactionSource,
+        onClick = onClick
+    ) {
+        Text(
+            text = text,
+            textAlign = TextAlign.Center,
+            fontSize = 15.sp,
+            modifier = Modifier.padding(start = 15.dp, end = 15.dp),
+            fontWeight = FontWeight.SemiBold,
+            color = textColor
+        )
+    }
+}
+
+@Preview(backgroundColor = 0xFF15152e, showBackground = true)
+@Composable
+fun test13() {
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        AppTextButton(
+            modifier = Modifier,
+            onClick = {},
+            text = "Delete"
+        )
+    }
+}
