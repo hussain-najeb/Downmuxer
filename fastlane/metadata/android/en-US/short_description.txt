@@ -1,1 +1,1 @@
-FOSS Android media downloader (yt-dlp) and converter (FFmpeg).
+Open source Android media downloader (yt-dlp) and converter (FFmpeg).

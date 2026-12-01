@@ -10,7 +10,7 @@ You only need two things to build the Android app itself:
 2. **Android SDK** with **Compile SDK 37** (`compileSdk = 37`) installed, and `sdk.dir` set in `local.properties` (or `ANDROID_HOME` / `ANDROID_SDK_ROOT` exported in your shell).
 
 > [!NOTE]
-> You do **not** need Docker, the Android NDK, or Termux to build **Downmuxer** itself — the native binaries (`yt-dlp`, `FFmpeg`, `QuickJS-NG`, `Aria2-Next`, `Python`, `Curl-Impersonate`) are pulled via Gradle from [**YoutubeDL-Android Next**](https://github.com/hussain-najeb/youtubedl-android-next) on JitPack. If you want to cross-compile those native binaries from source yourself, see its [build documentation](https://github.com/hussain-najeb/youtubedl-android-next/blob/master/build-scripts/BUILD.md).
+> You do **not** need Docker, the Android NDK, or Termux to build **Downmuxer** itself, the native binaries (`yt-dlp`, `FFmpeg`, `QuickJS-NG`, `Aria2-Next`, `Python`, `Curl-Impersonate`) are pulled via Gradle from [**YoutubeDL-Android Next**](https://github.com/hussain-najeb/youtubedl-android-next) on JitPack. If you want to cross-compile those native binaries from source yourself, see its [build documentation](https://github.com/hussain-najeb/youtubedl-android-next/blob/master/build-scripts/BUILD.md). That lib was created for all users, but the definitive way to use it is in this app, as it is the idiomatic **kotlin** built  app with no legacy systems attached!
 
 ## Quick Build Commands
 
@@ -21,22 +21,22 @@ You only need two things to build the Android app itself:
 # Build R8-minified release-like APKs signed with the debug key (great for testing R8)
 ./gradlew assembleReleaseTest
 
-# Build signed, R8-minified release APKs (requires keystore.properties)
+# This one is only for releases (requires keystore.properties)
 ./gradlew assembleRelease
 ```
 
 > [!TIP]
-> Avoid running bare `./gradlew build` on machines with limited RAM — it builds **all three** build types (`debug`, `release`, and `releaseTest`) across every ABI split in parallel (9 APKs + two R8 minification passes at once). Prefer targeting the specific variant you want (`assembleDebug`, `assembleReleaseTest`, or `assembleRelease`), and run `./gradlew --stop` first if Android Studio already has a busy Gradle daemon open.
+> Avoid running bare `./gradlew build` on machines with limited RAM, this one builds **all three** build types (`debug`, `release`, and `releaseTest`) across every ABI split in parallel (9 APKs + two R8 minification passes at once). Prefer targeting the specific variant you want (`assembleDebug`, `assembleReleaseTest`, or `assembleRelease`), and run `./gradlew --stop` first if your text editor already has a busy Gradle daemon open.
 
 ## Build Variants
 
 `app/build.gradle.kts` defines three build types:
 
-| Build Type | Application ID | Version Suffix | R8 Minify & Shrink | Signing Key |
-| :--- | :--- | :--- | :--- | :--- |
-| `debug` | `org.foss.downmuxer.debug` | `-debug` | No | Debug keystore |
-| `releaseTest` | `org.foss.downmuxer.test` | `-test` | Yes | Debug keystore |
-| `release` | `org.foss.downmuxer` | *(none)* | Yes | `keystore.properties` (if present) |
+| Build Type    | Application ID             | Version Suffix | Signing Key                        |
+| :------------ | :------------------------- | :------------- | :--------------------------------- |
+| `debug`       | `org.foss.downmuxer.debug` | `-debug`       | Debug keystore                     |
+| `releaseTest` | `org.foss.downmuxer.test`  | `-test`        | Debug keystore                     |
+| `release`     | `org.foss.downmuxer`       | *(none)*       | `keystore.properties` (if present) |
 
 Because `debug` and `releaseTest` use distinct `applicationIdSuffix` values (`.debug` and `.test`), you can keep them installed alongside the real `release` build on the same phone without overwriting your data.
 
@@ -51,49 +51,6 @@ Each ABI gets its own deterministic `versionCode` calculated as `baseVersionCode
 | `armeabi-v7a` | `1` | `11` | `app-armeabi-v7a-release.apk` |
 | `arm64-v8a` | `2` | `12` | `app-arm64-v8a-release.apk` |
 | `x86_64` | `3` | `13` | `app-x86_64-release.apk` |
-
-If you want to build for a **single ABI** without Gradle's `splits` block (for example, in CI or an F-Droid recipe), pass `-PnoSplits` and `-PABI_FILTERS`:
-
-```bash
-./gradlew assembleRelease -PnoSplits -PABI_FILTERS=arm64-v8a
-```
-
-`dependenciesInfo` (`includeInApk` and `includeInBundle`) is disabled in `app/build.gradle.kts` so Google's encrypted dependency signing block is never injected into release APKs.
-
-## Signing a Release Build
-
-Release signing is configured automatically whenever a `keystore.properties` file exists in the repository root (`keystore.properties` and `*.jks` / `*.keystore` are gitignored).
-
-#### 1. Generate a keystore (one-time)
-
-```bash
-mkdir -p ~/.keystores
-keytool -genkeypair -v \
-  -keystore ~/.keystores/downmuxer-release.jks \
-  -storetype PKCS12 \
-  -keyalg RSA -keysize 4096 \
-  -validity 10000 \
-  -alias downmuxer
-```
-
-#### 2. Create `keystore.properties` in the project root
-
-```properties
-storeFile=/home/your-user/.keystores/downmuxer-release.jks
-storePassword=YOUR_PASSWORD
-keyAlias=downmuxer
-keyPassword=YOUR_PASSWORD
-```
-
-#### 3. Build and verify
-
-```bash
-./gradlew assembleRelease
-keytool -printcert -jarfile app/build/outputs/apk/release/app-arm64-v8a-release.apk
-```
-
-> [!IMPORTANT]
-> Never commit your `.jks` keystore or `keystore.properties`, and always keep an offline/encrypted backup of both the keystore file and its password. Losing the signing key prevents existing users from installing future updates without uninstalling the app first.
 
 ## Project Structure
 
@@ -110,9 +67,12 @@ All app source lives under `app/src/main/java/org/foss/downmuxer/`:
 | `components/` | Shared **Jetpack Compose** UI components (scaffolds, buttons, tiles, dialogs, format tiles, snackbar) |
 | `utils/` | Type-safe `@Serializable` navigation (`AppNavigator`), `MediaStore` export (`CopyFileToDownloadFolder`), notification permissions (`Notifications`), media/URL openers |
 
+Really comes in handy when parsing the repo.
+
+
 ## Testing
 
-Unit tests use **JUnit 5 (Jupiter)** and **kotlinx-coroutines-test** and run entirely on the JVM (no device or emulator needed):
+Unit tests use **JUnit 5 (Jupiter)** and **kotlinx-coroutines-test** and run entirely on the JVM, run this command to run them:
 
 ```bash
 ./gradlew testDebugUnitTest
