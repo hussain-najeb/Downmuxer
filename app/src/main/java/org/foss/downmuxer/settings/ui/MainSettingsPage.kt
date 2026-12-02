@@ -1,6 +1,11 @@
 package org.foss.downmuxer.settings.ui
 
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,10 +14,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.navigation.NavHostController
 import org.foss.downmuxer.R
 import org.foss.downmuxer.components.generalComponents.LargeTopBarScaffold
@@ -21,12 +27,22 @@ import org.foss.downmuxer.settings.logic.InfoListClass
 import org.foss.downmuxer.settings.logic.TilePosition
 import org.foss.downmuxer.ui.theme.DownmuxerColors
 import org.foss.downmuxer.utils.SettingsScreens
+import org.foss.downmuxer.utils.batteryMan
 
 
 @Composable
 fun SettingsScreen(
     navController: NavHostController
 ) {
+    val context = LocalContext.current
+    var isIgnoringBattery by remember { mutableStateOf(context.batteryMan()) }
+    val batteryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        isIgnoringBattery = context.batteryMan()
+    }
+
+
     val generalSettings = remember {
         listOf(
             InfoListClass(
@@ -89,6 +105,29 @@ fun SettingsScreen(
                     },
                     content = settingsList.content
                 )
+            }
+
+            if (!isIgnoringBattery) {
+                item(key = "power_optimization") {
+                    TileOptions(
+                        title = "Power Optimization",
+                        description = "Press to turn battery optimization off for the background services to work well",
+                        activeColor = DownmuxerColors.white,
+                        contentColor = DownmuxerColors.downriver,
+                        shape = TilePosition.SOLO.TileShaper(),
+                        image = R.drawable.battery,
+                        onClick = {
+                            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = "package:${context.packageName}".toUri()
+                            }
+                            try {
+                                batteryLauncher.launch(intent)
+                            } catch (_: ActivityNotFoundException) {
+                                batteryLauncher.launch(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                            }
+                        }
+                    )
+                }
             }
         }
     }
