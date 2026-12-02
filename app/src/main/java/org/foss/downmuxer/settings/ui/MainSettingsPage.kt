@@ -76,7 +76,7 @@ fun SettingsScreen(
 
     LargeTopBarScaffold(
         title = "Settings",
-        onBack = { navController.popBackStack() },
+        onBack = navController::popBackStack,
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
         LazyColumn(
