@@ -62,7 +62,7 @@ fun QuickdownloadError(
             ) {
                 StandardButton(
                     onClick = { navController.navigate(Miscellaneous.DownloaderLogs(isQuick = true)) },
-                    image = R.drawable.log
+                    image = R.drawable.log,
                 )
                 StandardButton(
                     modifier = Modifier.padding(end = 5.dp),

@@ -1,7 +1,5 @@
 package org.foss.downmuxer.settings.ui.downloader
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,7 +19,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import org.foss.downmuxer.R
@@ -41,7 +38,8 @@ import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.YtdlpChannel
 @Composable
 fun SimpleDownloaderPage(
     navController: NavHostController,
-    downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    downloaderSettingsViewModel: DownloaderSettingsViewModel,
+    onSyncNotificationState: (Boolean) -> Unit
 ) {
     // DataStore vals
     val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
@@ -61,6 +59,7 @@ fun SimpleDownloaderPage(
 
 
     val requestNotificationPermission = rememberNotificationPermissionRequest(
+        onSyncNotificationState = onSyncNotificationState,
         onGranted = {
             scope.launch {
                 snackbarHostState.showSnackbar(

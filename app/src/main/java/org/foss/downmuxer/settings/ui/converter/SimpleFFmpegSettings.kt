@@ -1,7 +1,5 @@
 package org.foss.downmuxer.settings.ui.converter
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +20,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import org.foss.downmuxer.R
@@ -40,7 +37,8 @@ import org.foss.downmuxer.utils.rememberNotificationPermissionRequest
 @Composable
 fun SimpleFFmpegSetting(
     navController: NavHostController,
-    ffmpegSettingsViewModel: FFmpegSettingsViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    ffmpegSettingsViewModel: FFmpegSettingsViewModel,
+    onSyncNotificationState: (Boolean) -> Unit
 ) {
     val settings by ffmpegSettingsViewModel.settings.collectAsStateWithLifecycle()
     val bellState = settings.ffmpegBellState
@@ -57,6 +55,7 @@ fun SimpleFFmpegSetting(
     val normalText = SpanStyle(color = DownmuxerColors.white)
 
     val requestNotificationPermission = rememberNotificationPermissionRequest(
+        onSyncNotificationState = onSyncNotificationState,
         onGranted = {
             scope.launch {
                 snackbarHostState.showSnackbar(

@@ -1,18 +1,12 @@
 package org.foss.downmuxer.ytdlp.logic.sequentialDownloader
 
-import android.content.Context
+import android.app.Application
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.*
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.foss.downmuxer.dataStore.DataStoreDownloaderSettings
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.*
@@ -21,28 +15,50 @@ import kotlin.coroutines.cancellation.CancellationException
 
 const val SEQUENTIAL_URL = "seq_url"
 
+class SequentialViewModel(application: Application) : AndroidViewModel(application) {
 
-class SequentialViewModel(
-) : ViewModel() {
+    private val settingsTab = DataStoreDownloaderSettings(application)
+    private val workManager = WorkManager.getInstance(application)
 
-    var state by mutableStateOf(SequentialDownloadQueueState(phase = SequentialStatus.SeqIdle))
-    var selectedLogItemId by mutableStateOf<UUID?>(null)
-    var showModalSheet by mutableStateOf(false)
-        private set
-    var downloadUrl = mutableStateListOf(SequentialItem())
+    private val _state = MutableStateFlow(SequentialDownloadQueueState(phase = SequentialStatus.SeqIdle))
+    val state: StateFlow<SequentialDownloadQueueState> = _state
+
+    private val _selectedLogItemId = MutableStateFlow<UUID?>(null)
+    val selectedLogItemId: StateFlow<UUID?> = _selectedLogItemId
+
+    private val _showModalSheet = MutableStateFlow(false)
+    val showModalSheet: StateFlow<Boolean> = _showModalSheet
+
+    private val _downloadUrl = MutableStateFlow(listOf(SequentialItem()))
+    val downloadUrl: StateFlow<List<SequentialItem>> = _downloadUrl
+
     private var downloaderJob: Job? = null
     private var allIDs: List<UUID> = emptyList()
     private val skippedID = mutableSetOf<UUID>()
 
-    fun startSequentiallyDownloading(
-        context: Context,
-        urls: List<String>
-    ) {
+    fun addUrlField() {
+        _downloadUrl.update { it + SequentialItem() }
+    }
+
+    fun updateUrlField(id: UUID, value: String) {
+        _downloadUrl.update { list ->
+            list.map { if (it.id == id) it.copy(url = value) else it }
+        }
+    }
+
+    fun removeUrlField(id: UUID) {
+        _downloadUrl.update { list -> list.filterNot { it.id == id } }
+    }
+
+    fun selectLogItem(id: UUID?) {
+        _selectedLogItemId.value = id
+    }
+
+    fun startSequentiallyDownloading(urls: List<String>) {
         if (urls.isEmpty()) return
 
-        val settingsTab = DataStoreDownloaderSettings(context.applicationContext)
-        selectedLogItemId = null
-        state = SequentialDownloadQueueState(phase = SequentialStatus.SeqDownload)
+        _selectedLogItemId.value = null
+        _state.value = SequentialDownloadQueueState(phase = SequentialStatus.SeqDownload)
 
         downloaderJob?.cancel()
         downloaderJob = viewModelScope.launch {
@@ -62,7 +78,7 @@ class SequentialViewModel(
                         ).setConstraints(wifiConstraint).build()
                 }
 
-                state = SequentialDownloadQueueState(
+                _state.value = SequentialDownloadQueueState(
                     phase = SequentialStatus.SeqDownload,
                     items = requestedUrlBuilder.mapIndexed { index, request ->
                         SequentialItem(
@@ -73,7 +89,6 @@ class SequentialViewModel(
                 allIDs = requestedUrlBuilder.map { it.id }
                 skippedID.clear()
 
-                val workManager = WorkManager.getInstance(context)
                 for (request in requestedUrlBuilder) {
                     if (request.id in skippedID) {
                         continue
@@ -112,7 +127,6 @@ class SequentialViewModel(
                                         item.logs.isEmpty() -> newLogChunk
                                         else -> "${item.logs}\n$newLogChunk"
                                     }
-
                                 )
                             }
                         }
@@ -164,56 +178,53 @@ class SequentialViewModel(
 
                         else -> {}
                     }
-
                 }
-                state = state.copy(phase = SequentialStatus.SeqDone)
-
+                _state.update { it.copy(phase = SequentialStatus.SeqDone) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("DownloadAdmission", "Failed to enqueue id=${requestedUrlBuilder}", e)
-                state = state.copy(phase = SequentialStatus.SeqDone)
+                Log.e("DownloadAdmission", "Failed to enqueue id=$requestedUrlBuilder", e)
+                _state.update { it.copy(phase = SequentialStatus.SeqDone) }
             }
         }
     }
 
-    fun allDestroyer(context: Context) {
-        WorkManager.getInstance(context).cancelAllWorkByTag("destroy-all-workers")
+    fun allDestroyer() {
+        workManager.cancelAllWorkByTag("destroy-all-workers")
         downloaderJob?.cancel()
-        downloadUrl.clear()
-        downloadUrl.add(SequentialItem())
+        _downloadUrl.value = listOf(SequentialItem())
         skippedID.clear()
-        selectedLogItemId = null
-        state = SequentialDownloadQueueState(phase = SequentialStatus.SeqIdle)
+        _selectedLogItemId.value = null
+        _state.value = SequentialDownloadQueueState(phase = SequentialStatus.SeqIdle)
     }
 
-    fun singleProcessDestroyer(context: Context, index: Int) {
+    fun singleProcessDestroyer(index: Int) {
         val requestId = allIDs.getOrNull(index) ?: return
         skippedID += requestId
         updateItem(requestId) { item ->
             item.copy(status = SequentialItemStatus.Cancelled)
         }
-        WorkManager.getInstance(context).cancelWorkById(requestId)
+        workManager.cancelWorkById(requestId)
     }
 
     fun hideDeleteDialog() {
-        showModalSheet = false
+        _showModalSheet.value = false
     }
 
     fun showBottomSheet() {
-        showModalSheet = true
+        _showModalSheet.value = true
     }
 
     private fun updateItem(
         id: UUID,
         update: (SequentialItem) -> SequentialItem
     ) {
-        val currentState = state
-
-        state = currentState.copy(
-            items = currentState.items.map { item ->
-                if (item.id == id) update(item) else item
-            }
-        )
+        _state.update { current ->
+            current.copy(
+                items = current.items.map { item ->
+                    if (item.id == id) update(item) else item
+                }
+            )
+        }
     }
 }

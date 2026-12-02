@@ -9,36 +9,32 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.foss.downmuxer.R
 import org.foss.downmuxer.components.buttons.CancelButton
 import org.foss.downmuxer.components.buttons.StandardButton
 import org.foss.downmuxer.components.generalComponents.AppSnackBar
 import org.foss.downmuxer.ui.theme.DownmuxerColors
-import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.SequentialItem
 import org.foss.downmuxer.ytdlp.logic.sequentialDownloader.SequentialViewModel
 
 @Composable
 fun SequentialIdle(
     sequentialViewModel: SequentialViewModel
 ) {
-    val context = LocalContext.current
+    val downloadUrls by sequentialViewModel.downloadUrl.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val submittedUrls = sequentialViewModel.downloadUrl
+    val submittedUrls = downloadUrls
         .map { it.url.trim() }
         .filter(String::isNotBlank)
 
@@ -55,7 +51,7 @@ fun SequentialIdle(
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             items(
-                items = sequentialViewModel.downloadUrl,
+                items = downloadUrls,
                 key = { item -> item.id }
             ) { item ->
                 Column(
@@ -76,7 +72,7 @@ fun SequentialIdle(
                             !visibilityState.currentState &&
                             !visibilityState.targetState
                         ) {
-                            sequentialViewModel.downloadUrl.removeAll { it.id == item.id }
+                            sequentialViewModel.removeUrlField(item.id)
                         }
                     }
                     androidx.compose.animation.AnimatedVisibility(
@@ -90,10 +86,7 @@ fun SequentialIdle(
                                 .fillMaxWidth(),
                             value = item.url,
                             onValueChange = { value ->
-                                val index = sequentialViewModel.downloadUrl.indexOfFirst { it.id == item.id }
-                                if (index != -1) {
-                                    sequentialViewModel.downloadUrl[index] = item.copy(url = value)
-                                }
+                                sequentialViewModel.updateUrlField(item.id, value)
                             },
                             placeholder = {
                                 Text(
@@ -105,7 +98,7 @@ fun SequentialIdle(
                             },
                             trailingIcon = {
                                 androidx.compose.animation.AnimatedVisibility(
-                                    visible = sequentialViewModel.downloadUrl.isNotEmpty(),
+                                    visible = downloadUrls.isNotEmpty(),
                                     enter = slideInVertically(tween(70)) + fadeIn(tween(100)),
                                     exit = slideOutVertically(tween(70)) + fadeOut(tween(100))
                                 ) {
@@ -196,7 +189,7 @@ fun SequentialIdle(
                                             duration = SnackbarDuration.Short
                                         )
                                     }
-                                } else sequentialViewModel.startSequentiallyDownloading(context, submittedUrls)
+                                } else sequentialViewModel.startSequentiallyDownloading(submittedUrls)
                             },
                         )
                     }
@@ -207,9 +200,7 @@ fun SequentialIdle(
                         StandardButton(
                             modifier = Modifier.padding(5.dp),
                             image = R.drawable.add,
-                            onClick = {
-                                sequentialViewModel.downloadUrl.add(SequentialItem())
-                            }
+                            onClick = sequentialViewModel::addUrlField
                         )
                     }
                 }

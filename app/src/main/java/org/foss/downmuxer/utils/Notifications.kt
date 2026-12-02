@@ -20,32 +20,22 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.viewmodel.compose.viewModel
-import org.foss.downmuxer.settings.logic.DownloaderSettingsViewModel
-import org.foss.downmuxer.settings.logic.FFmpegSettingsViewModel
 
 @Composable
 fun rememberNotificationPermissionRequest(
-    onGranted: () -> Unit, onPermissionDenied: () -> Unit
+    onSyncNotificationState: (Boolean) -> Unit,
+    onGranted: () -> Unit,
+    onPermissionDenied: () -> Unit
 ): () -> Unit {
-
-    val downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel()
-    val ffmpegSettingsViewModel: FFmpegSettingsViewModel = viewModel()
-
     val context = LocalContext.current
     val activity = context.findActivity()
     val lifecycleOwner = LocalLifecycleOwner.current
-
-    fun syncBellState(enabled: Boolean) {
-        downloaderSettingsViewModel.setDownloaderBellState(enabled)
-        ffmpegSettingsViewModel.setFFmpegBellState(enabled)
-    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
-                syncBellState(enabled)
+                onSyncNotificationState(enabled)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -56,17 +46,17 @@ fun rememberNotificationPermissionRequest(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
-            syncBellState(true)
+            onSyncNotificationState(true)
             onGranted()
         } else {
-            syncBellState(false)
+            onSyncNotificationState(false)
             val canAskAgain = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || activity?.let {
                 ActivityCompat.shouldShowRequestPermissionRationale(
                     it, Manifest.permission.POST_NOTIFICATIONS
                 )
             } == true
             if (!canAskAgain) {
-                context.openAppNotificationSettings()
+                context.appNotif()
                 onPermissionDenied()
             }
         }
@@ -75,15 +65,15 @@ fun rememberNotificationPermissionRequest(
     return {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
-            syncBellState(enabled)
-            if (enabled) onGranted() else context.openAppNotificationSettings()
+            onSyncNotificationState(enabled)
+            if (enabled) onGranted() else context.appNotif()
         } else {
             val granted = ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
 
             if (granted) {
-                syncBellState(true)
+                onSyncNotificationState(true)
                 onGranted()
             } else {
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -92,7 +82,7 @@ fun rememberNotificationPermissionRequest(
     }
 }
 
-private fun Context.openAppNotificationSettings() {
+private fun Context.appNotif() {
     val notificationIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
         putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
     }

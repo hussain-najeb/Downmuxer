@@ -1,8 +1,6 @@
 package org.foss.downmuxer.main
 
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -24,13 +22,11 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import org.foss.downmuxer.R
@@ -51,10 +47,8 @@ fun HomeScreen(
     navController: NavHostController,
     downloaderSettingsViewModel: DownloaderSettingsViewModel,
     ffmpegViewModel: FFmpegViewModel,
-    downloaderViewModel: DownloaderViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    downloaderViewModel: DownloaderViewModel
 ) {
-
-    val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -62,11 +56,14 @@ fun HomeScreen(
 
     val quickSession = downloaderViewModel.quick
     val mainSession = downloaderViewModel.main
+    val quickState by quickSession.state.collectAsStateWithLifecycle()
+    val mainState by mainSession.state.collectAsStateWithLifecycle()
+    val ffmpegState by ffmpegViewModel.state.collectAsStateWithLifecycle()
 
-    val enabled = quickSession.state is DownloadStatus.Idle || quickSession.state is DownloadStatus.Error
+    val enabled = quickState is DownloadStatus.Idle || quickState is DownloadStatus.Error
     val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
     val quickDownloads = settings.quickDownloads
-    val speed = (quickSession.state as? DownloadStatus.Downloading)?.downloadProgress ?: 0f
+    val speed = (quickState as? DownloadStatus.Downloading)?.downloadProgress ?: 0f
     val iconRotate by animateFloatAsState(
         targetValue = speed,
         animationSpec = tween(),
@@ -91,9 +88,9 @@ fun HomeScreen(
                             null
                         }
                         if (!text.isNullOrBlank()) {
-                            quickSession.downloadUrl = text.trim()
+                            quickSession.updateUrl(text.trim())
                             quickSession.quickDownloads()
-                            quickSession.startingDownload(context)
+                            quickSession.startingDownload()
                         } else {
                             snackbarHostState.showSnackbar(
                                 message = "Empty clipboard",
@@ -105,7 +102,7 @@ fun HomeScreen(
             },
             trailingContent = {
                 QuickDownloadsStateMachine(
-                    quickSession.state,
+                    quickState,
                     quickSession,
                     navController = navController
                 )
@@ -185,8 +182,8 @@ fun HomeScreen(
             .clipToBounds(),
         contentAlignment = Alignment.BottomStart
     ) {
-        val ffState = ffmpegViewModel.state is FFmpegStatus.Converting
-        val ytState = mainSession.state is DownloadStatus.Downloading || quickSession.state is DownloadStatus.Downloading
+        val ffState = ffmpegState is FFmpegStatus.Converting
+        val ytState = mainState is DownloadStatus.Downloading || quickState is DownloadStatus.Downloading
         HomeCanv(ffColor = ffState, ytColor = ytState)
     } // looks good enough
 

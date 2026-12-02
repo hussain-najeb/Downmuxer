@@ -1,17 +1,12 @@
 package org.foss.downmuxer.ytdlp.logic.oneTimeDownloader
 
-import android.content.Context
+import android.app.Application
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.*
 import org.foss.downmuxer.dataStore.DataStoreDownloaderSettings
 import org.foss.youtube.next.YoutubeDL
 import java.util.*
@@ -34,6 +29,7 @@ fun Connectivity.toWorkConstraints(): Constraints = when (this) {
 }
 
 class DownloadSession(
+    application: Application,
     private val workName: String,
     private val scope: CoroutineScope
 ) {
@@ -47,47 +43,56 @@ class DownloadSession(
         )
     }
 
-    var state by mutableStateOf<DownloadStatus>(DownloadStatus.Idle)
-    var downloadUrl by mutableStateOf("")
-    var downloaderLogs by mutableStateOf("")
-    private var activeProcess by mutableStateOf<UUID?>(null)
+    private val settingsTab = DataStoreDownloaderSettings(application)
+    private val workManager = WorkManager.getInstance(application)
+
+    private val _state = MutableStateFlow<DownloadStatus>(DownloadStatus.Idle)
+    val state: StateFlow<DownloadStatus> = _state
+
+    private val _downloadUrl = MutableStateFlow("")
+    val downloadUrl: StateFlow<String> = _downloadUrl
+
+    private val _downloaderLogs = MutableStateFlow("")
+    val downloaderLogs: StateFlow<String> = _downloaderLogs
+
+    private var activeProcess: UUID? = null
     private var downloaderJob: Job? = null
     private var currentMetadata: DownloadMetadata? = null
 
-    var showYtdlpDetails by mutableStateOf(false)
+    fun updateUrl(url: String) {
+        _downloadUrl.value = url
+    }
 
     fun applySharedUrl(url: String) {
-        if (state is DownloadStatus.Idle || state is DownloadStatus.Error || state is DownloadStatus.Completed) {
-            state = DownloadStatus.Idle
-            downloadUrl = url
+        val current = _state.value
+        if (current is DownloadStatus.Idle || current is DownloadStatus.Error || current is DownloadStatus.Completed) {
+            _state.value = DownloadStatus.Idle
+            _downloadUrl.value = url
         }
     }
 
     fun userPickedArgs() {
-        if (downloadUrl.isBlank()) return
-        state = DownloadStatus.UserArgs
+        if (_downloadUrl.value.isBlank()) return
+        _state.value = DownloadStatus.UserArgs
     }
 
     fun quickDownloads() {
-        if (downloadUrl.isBlank()) return
-        state = DownloadStatus.QuickDownload
+        if (_downloadUrl.value.isBlank()) return
+        _state.value = DownloadStatus.QuickDownload
     }
 
     fun startingDownload(
-        context: Context,
         audio: AudioQuality? = null,
         video: VideoQuality? = null
     ) {
-        if (activeProcess != null || (state !is DownloadStatus.UserArgs && state !is DownloadStatus.QuickDownload)) {
+        if (activeProcess != null || (_state.value !is DownloadStatus.UserArgs && _state.value !is DownloadStatus.QuickDownload)) {
             Log.d("DownloadAdmission", "Ignoring duplicate download request, active id=$activeProcess")
             return
         }
 
-        state = DownloadStatus.LoadingMetadata
+        _state.value = DownloadStatus.LoadingMetadata
         currentMetadata = null
-        downloaderLogs = ""
-
-        val settingsTab = DataStoreDownloaderSettings(context.applicationContext)
+        _downloaderLogs.value = ""
 
         downloaderJob?.cancel()
         downloaderJob = scope.launch {
@@ -95,14 +100,13 @@ class DownloadSession(
             try {
                 val settings = settingsTab.settings.first()
                 val ytdlpDetails = settings.ytdlpDetails
-                showYtdlpDetails = ytdlpDetails
                 val wifiConstraint = settings.wifi.toWorkConstraints()
 
                 val requestedUrls = OneTimeWorkRequestBuilder<DownloadWorker>()
                     .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                     .setInputData(
                         workDataOf(
-                            URL to downloadUrl,
+                            URL to _downloadUrl.value,
                             AUDIO to audio?.name,
                             VIDEO to video?.name
                         )
@@ -115,7 +119,6 @@ class DownloadSession(
 
                 Log.d("DownloadAdmission", "Prepared download id=${requestedUrls.id}")
 
-                val workManager = WorkManager.getInstance(context)
                 val existingWork = workManager
                     .getWorkInfosForUniqueWorkFlow(workName)
                     .first()
@@ -130,7 +133,6 @@ class DownloadSession(
 
                     existingWork.id
                 } else {
-
                     Log.d(
                         "DownloadAdmission",
                         "Enqueue unique download id=${requestedUrls.id}"
@@ -143,6 +145,7 @@ class DownloadSession(
                     )
                     requestedUrls.id
                 }
+
                 var lastLogChunk: String? = null
                 workManager.getWorkInfoByIdFlow(observedId)
                     .filterNotNull()
@@ -153,10 +156,8 @@ class DownloadSession(
                                     val logs = workInfo.progress.getString("text")
                                     if (!logs.isNullOrBlank() && logs != lastLogChunk) {
                                         lastLogChunk = logs
-                                        downloaderLogs = if (downloaderLogs.isEmpty()) {
-                                            logs
-                                        } else {
-                                            "$downloaderLogs\n$logs"
+                                        _downloaderLogs.update { existing ->
+                                            if (existing.isEmpty()) logs else "$existing\n$logs"
                                         }
                                     }
                                 }
@@ -169,7 +170,7 @@ class DownloadSession(
 
                                 val progress = workInfo.progress.getFloat("progress", 0f)
 
-                                state = DownloadStatus.Downloading(
+                                _state.value = DownloadStatus.Downloading(
                                     downloadProgress = progress,
                                     metadata = currentMetadata
                                 )
@@ -181,7 +182,7 @@ class DownloadSession(
                                         .getString("metadataJson")
                                         ?.let { parseYtdlpMetadataJson(it) }
 
-                                state = DownloadStatus.Completed(
+                                _state.value = DownloadStatus.Completed(
                                     metadata ?: DownloadMetadata(
                                         url = "",
                                         mediaId = "",
@@ -197,17 +198,15 @@ class DownloadSession(
                                     )
                                 )
                                 activeProcess = null
-                                downloaderLogs = ""
+                                _downloaderLogs.value = ""
                             }
 
                             WorkInfo.State.FAILED -> {
                                 val error = workInfo.outputData.getString("error") ?: "Download failed"
-                                state = DownloadStatus.Error(flavorError.random(), rawError = error)
-                                if (error.isNotBlank() && error !in downloaderLogs) {
-                                    downloaderLogs = if (downloaderLogs.isEmpty()) {
-                                        error
-                                    } else {
-                                        "$downloaderLogs\n\n$error"
+                                _state.value = DownloadStatus.Error(flavorError.random(), rawError = error)
+                                if (error.isNotBlank() && error !in _downloaderLogs.value) {
+                                    _downloaderLogs.update { existing ->
+                                        if (existing.isEmpty()) error else "$existing\n\n$error"
                                     }
                                 }
                                 activeProcess = null
@@ -215,9 +214,9 @@ class DownloadSession(
                             }
 
                             WorkInfo.State.CANCELLED -> {
-                                state = DownloadStatus.Idle
+                                _state.value = DownloadStatus.Idle
                                 activeProcess = null
-                                downloaderLogs = ""
+                                _downloaderLogs.value = ""
                                 currentMetadata = null
                             }
 
@@ -242,17 +241,18 @@ class DownloadSession(
         }
     }
 
-
     private fun downloadErrorHandler(e: Exception) {
         Log.e("MetadataFetch", "Fetch failed: ${e.javaClass.simpleName}", e)
         val raw = when (e) {
             is TimeoutCancellationException -> "Timed out waiting for a response, check network connection"
             else -> e.message ?: e.toString()
         }
-        if (raw.isNotBlank() && raw !in downloaderLogs) {
-            downloaderLogs = if (downloaderLogs.isEmpty()) raw else "$downloaderLogs\n\n$raw"
+        if (raw.isNotBlank() && raw !in _downloaderLogs.value) {
+            _downloaderLogs.update { existing ->
+                if (existing.isEmpty()) raw else "$existing\n\n$raw"
+            }
         }
-        state = DownloadStatus.Error(flavorError.random(), raw)
+        _state.value = DownloadStatus.Error(flavorError.random(), raw)
     }
 
     /**
@@ -262,27 +262,27 @@ class DownloadSession(
      * * Clear a successful process.
      * * Kills all processes that were triggered by the user, such as ffmpeg, yt-dlp, aria2, and quickJs.
      */
-    fun cancelButton(context: Context) {
+    fun cancelButton() {
         activeProcess?.let { id ->
             YoutubeDL.destroyProcessById(id)
-            WorkManager.getInstance(context).cancelWorkById(id)
+            workManager.cancelWorkById(id)
         }
         downloaderJob?.cancel()
         downloaderJob = null
-        state = DownloadStatus.Idle
-        downloadUrl = ""
-        downloaderLogs = ""
+        _state.value = DownloadStatus.Idle
+        _downloadUrl.value = ""
+        _downloaderLogs.value = ""
         activeProcess = null
         currentMetadata = null
     }
 }
 
-class DownloaderViewModel : ViewModel() {
+class DownloaderViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         private const val MAIN_DOWNLOAD_WORK_NAME = "downmuxer_actived_download"
         private const val QUICK_DOWNLOAD_WORK_NAME = "downmuxer_quick_download"
     }
 
-    val main = DownloadSession(MAIN_DOWNLOAD_WORK_NAME, viewModelScope)
-    val quick = DownloadSession(QUICK_DOWNLOAD_WORK_NAME, viewModelScope)
+    val main = DownloadSession(application, MAIN_DOWNLOAD_WORK_NAME, viewModelScope)
+    val quick = DownloadSession(application, QUICK_DOWNLOAD_WORK_NAME, viewModelScope)
 }

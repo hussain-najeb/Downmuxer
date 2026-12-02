@@ -86,7 +86,7 @@ fun StandardButton(
             painter = painterResource(id = image),
             tint = iconColor,
             modifier = iconModifier.size(30.dp),
-            contentDescription = "Undo",
+            contentDescription = null,
         )
     }
 }

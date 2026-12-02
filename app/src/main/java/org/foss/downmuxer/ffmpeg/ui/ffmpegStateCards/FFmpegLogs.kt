@@ -1,22 +1,22 @@
 package org.foss.downmuxer.ffmpeg.ui.ffmpegStateCards
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import org.foss.downmuxer.components.generalComponents.LoggingScreen
 import org.foss.downmuxer.ffmpeg.logic.FFmpegViewModel
 
 @Composable
 fun FFmpegLogs(
-    navController: NavHostController
+    navController: NavHostController,
+    ffmpegViewModel: FFmpegViewModel
 ) {
-    val ffmpegViewModel: FFmpegViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    val logs by ffmpegViewModel.ffmpegLogs.collectAsStateWithLifecycle()
 
     LoggingScreen(
         loggingTitle = "FFmpeg Logs",
-        logs = ffmpegViewModel.FFmpegLogs,
+        logs = logs,
         navController = navController
     )
 }

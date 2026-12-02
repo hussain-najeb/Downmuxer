@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import org.foss.downmuxer.components.downloaderComponents.SeqMetadataCard
@@ -22,8 +21,6 @@ fun SequentialQueue(
     sequentialViewModel: SequentialViewModel,
     navController: NavController
 ) {
-    val context = LocalContext.current
-
     LazyColumn {
         itemsIndexed(
             items = state.items,
@@ -38,12 +35,9 @@ fun SequentialQueue(
                         SeqMetadataCard(
                             modifier = Modifier.padding(6.dp),
                             onCancelRequest = {
-                                sequentialViewModel.singleProcessDestroyer(
-                                    context = context,
-                                    index = index
-                                )
-
+                                sequentialViewModel.singleProcessDestroyer(index = index)
                             },
+                            onCancelQueue = sequentialViewModel::allDestroyer
                         )
                     }
 
@@ -52,10 +46,7 @@ fun SequentialQueue(
                             modifier = Modifier.padding(6.dp),
                             item = item,
                             onCancelRequest = {
-                                sequentialViewModel.singleProcessDestroyer(
-                                    context = context,
-                                    index = index
-                                )
+                                sequentialViewModel.singleProcessDestroyer(index = index)
                             },
                             status = status,
                         )
@@ -66,10 +57,7 @@ fun SequentialQueue(
                             modifier = Modifier.padding(6.dp),
                             item = item,
                             onCancelRequest = {
-                                sequentialViewModel.singleProcessDestroyer(
-                                    context = context,
-                                    index = index
-                                )
+                                sequentialViewModel.singleProcessDestroyer(index = index)
                             },
                             sequentialViewModel = sequentialViewModel
                         )
@@ -86,7 +74,7 @@ fun SequentialQueue(
                         SeqFailedCard(
                             modifier = Modifier.padding(6.dp),
                             onClick = {
-                                sequentialViewModel.selectedLogItemId = item.id
+                                sequentialViewModel.selectLogItem(item.id)
                                 navController.navigate(Miscellaneous.DownloaderSeqLogs)
                             }
                         )

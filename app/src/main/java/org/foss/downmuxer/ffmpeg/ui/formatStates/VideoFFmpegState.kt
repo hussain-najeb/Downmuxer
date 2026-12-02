@@ -7,9 +7,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.foss.downmuxer.R
 import org.foss.downmuxer.components.ffmpegComponents.FFmpegTiles
 import org.foss.downmuxer.ffmpeg.logic.FFmpegTargetFormat
@@ -19,13 +20,11 @@ import org.foss.downmuxer.settings.logic.TilePosition
 
 @Composable
 fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
-
-    val context = LocalContext.current
+    val inputUri by ffmpegViewModel.inputUri.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
 
-
-    LaunchedEffect(ffmpegViewModel.inputUri) {
-        ffmpegViewModel.updateInputKind(context)
+    LaunchedEffect(inputUri) {
+        ffmpegViewModel.updateInputKind()
     }
 
     val videoOption = buildList {
@@ -45,10 +44,8 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     description = "Best over all format for video and size",
                     image = R.drawable.mp4,
                     onClick = {
-                        ffmpegViewModel.selectedFormat = FFmpegTargetFormat.MP4
-                        ffmpegViewModel.inputUri?.let { uri ->
+                        inputUri?.let { uri ->
                             ffmpegViewModel.startingConversion(
-                                context,
                                 inputUri = uri,
                                 targetFormat = FFmpegTargetFormat.MP4
                             )
@@ -64,10 +61,8 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                 description = "MKV is a video container that holds movies, tv shows, and all their audio tracks together",
                 image = R.drawable.mkv,
                 onClick = {
-                    ffmpegViewModel.selectedFormat = FFmpegTargetFormat.MKV
-                    ffmpegViewModel.inputUri?.let { uri ->
+                    inputUri?.let { uri ->
                         ffmpegViewModel.startingConversion(
-                            context,
                             inputUri = uri,
                             targetFormat = FFmpegTargetFormat.MKV
                         )
@@ -83,10 +78,8 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     description = "MOV is Apple’s equivalent to MKV, it is a video container",
                     image = R.drawable.mov,
                     onClick = {
-                        ffmpegViewModel.selectedFormat = FFmpegTargetFormat.MOV
-                        ffmpegViewModel.inputUri?.let { uri ->
+                        inputUri?.let { uri ->
                             ffmpegViewModel.startingConversion(
-                                context,
                                 inputUri = uri,
                                 targetFormat = FFmpegTargetFormat.MOV
                             )
@@ -103,10 +96,8 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     description = "AVI is Microsoft's old-school equivalent to MKV and MOV, it is a video container from 1992",
                     image = R.drawable.avi,
                     onClick = {
-                        ffmpegViewModel.selectedFormat = FFmpegTargetFormat.AVI
-                        ffmpegViewModel.inputUri?.let { uri ->
+                        inputUri?.let { uri ->
                             ffmpegViewModel.startingConversion(
-                                context,
                                 inputUri = uri,
                                 targetFormat = FFmpegTargetFormat.AVI
                             )
@@ -123,10 +114,8 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     description = "WEBM is a modern, royalty-free video container created by Google specifically for the web",
                     image = R.drawable.webm,
                     onClick = {
-                        ffmpegViewModel.selectedFormat = FFmpegTargetFormat.WEBM
-                        ffmpegViewModel.inputUri?.let { uri ->
+                        inputUri?.let { uri ->
                             ffmpegViewModel.startingConversion(
-                                context,
                                 inputUri = uri,
                                 targetFormat = FFmpegTargetFormat.WEBM
                             )

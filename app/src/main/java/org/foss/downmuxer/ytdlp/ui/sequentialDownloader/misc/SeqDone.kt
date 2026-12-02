@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import org.foss.downmuxer.R
@@ -24,9 +23,6 @@ fun SequentialDone(
     sequentialViewModel: SequentialViewModel,
     navController: NavController
 ) {
-
-    val context = LocalContext.current
-
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(modifier = modifier.weight(1f)) {
             items(
@@ -45,7 +41,7 @@ fun SequentialDone(
                         SeqFailedCard(
                             modifier = Modifier.padding(6.dp),
                             onClick = {
-                                sequentialViewModel.selectedLogItemId = item.id
+                                sequentialViewModel.selectLogItem(item.id)
                                 navController.navigate(Miscellaneous.DownloaderSeqLogs)
                             }
                         )
@@ -73,9 +69,7 @@ fun SequentialDone(
                 activeColor = DownmuxerColors.downmuxerErrorCardColor,
                 activeIconColor = DownmuxerColors.white,
                 text = "New Queue",
-                onClick = {
-                    sequentialViewModel.allDestroyer(context)
-                },
+                onClick = sequentialViewModel::allDestroyer,
             )
         }
     }

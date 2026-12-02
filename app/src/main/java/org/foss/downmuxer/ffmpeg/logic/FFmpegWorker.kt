@@ -159,6 +159,10 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         private const val FFMPEG_CHANNEL_ID = "Converter_Notif"
     }
 
+    override suspend fun getForegroundInfo(): ForegroundInfo {
+        return createFFmpegForegroundInfo()
+    }
+
     override suspend fun doWork(): Result {
 
         setForeground(

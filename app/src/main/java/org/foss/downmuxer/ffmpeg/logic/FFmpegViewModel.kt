@@ -1,40 +1,44 @@
 package org.foss.downmuxer.ffmpeg.logic
 
+import android.app.Application
 import android.content.Context
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import android.util.Log
 import android.webkit.MimeTypeMap
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.*
 
 
-class FFmpegViewModel : ViewModel() {
+class FFmpegViewModel(application: Application) : AndroidViewModel(application) {
 
-    var inputUri by mutableStateOf<Uri?>(null)
-    var FFmpegLogs by mutableStateOf("")
-    var state by mutableStateOf<FFmpegStatus>(FFmpegStatus.Idle)
-    var selectedFormat by mutableStateOf(FFmpegTargetFormat.WAV)
-    var inputKind by mutableStateOf<MediaKind?>(null)
-    private var activeProcess by mutableStateOf<UUID?>(null)
-    var inputVideoCodec by mutableStateOf<String?>(null)
-    var inputAudioCodec by mutableStateOf<String?>(null)
+    private val workManager = WorkManager.getInstance(application)
+
+    private val _inputUri = MutableStateFlow<Uri?>(null)
+    val inputUri: StateFlow<Uri?> = _inputUri
+
+    private val _ffmpegLogs = MutableStateFlow("")
+    val ffmpegLogs: StateFlow<String> = _ffmpegLogs
+
+    private val _state = MutableStateFlow<FFmpegStatus>(FFmpegStatus.Idle)
+    val state: StateFlow<FFmpegStatus> = _state
+
+    private var inputKind: MediaKind? = null
+    private var inputVideoCodec: String? = null
+    private var inputAudioCodec: String? = null
+    private var activeProcess: UUID? = null
     private var ffmpegJob: Job? = null
+
     val flavourMessage = listOf(
         "Oh no, did you convert audio to video?",
         "This is always problematic",
@@ -43,11 +47,16 @@ class FFmpegViewModel : ViewModel() {
     )
 
     private fun fail(flavourFailMessage: String, rawError: String) {
-        state = FFmpegStatus.Error(flavourFailMessage, rawError)
+        _state.value = FFmpegStatus.Error(flavourFailMessage, rawError)
     }
 
-    fun typeErrorClarification(context: Context) {
-        val uri = inputUri
+    fun clearInputUri() {
+        _inputUri.value = null
+    }
+
+    fun typeErrorClarification() {
+        val context = getApplication<Application>()
+        val uri = _inputUri.value
         val mime = uri?.let { context.contentResolver.getType(it) }
         val extension = uri?.let { MimeTypeMap.getFileExtensionFromUrl(it.toString()) }
 
@@ -57,14 +66,15 @@ class FFmpegViewModel : ViewModel() {
         )
     }
 
-    fun applySharedMedia(context: Context, uri: Uri) {
-        if (state !is FFmpegStatus.Converting) {
-            loadInputUri(context, uri)
+    fun applySharedMedia(uri: Uri) {
+        if (_state.value !is FFmpegStatus.Converting) {
+            loadInputUri(uri)
         }
     }
 
-    fun loadInputUri(context: Context, uri: Uri) {
-        inputUri = uri
+    fun loadInputUri(uri: Uri) {
+        val context = getApplication<Application>()
+        _inputUri.value = uri
         try {
             context.contentResolver.takePersistableUriPermission(
                 uri,
@@ -73,16 +83,17 @@ class FFmpegViewModel : ViewModel() {
         } catch (e: SecurityException) {
             Log.w("FFmpegViewModel", "Provider does not grant persistable URI permission for $uri", e)
         }
-        updateInputKind(context)
+        updateInputKind()
         if (inputKind == null) {
-            typeErrorClarification(context)
+            typeErrorClarification()
         } else {
-            state = FFmpegStatus.MidConversion(inputUri = uri)
+            _state.value = FFmpegStatus.MidConversion(inputUri = uri)
         }
     }
 
-    fun updateInputKind(context: Context) {
-        val uri = inputUri
+    fun updateInputKind() {
+        val context = getApplication<Application>()
+        val uri = _inputUri.value
         inputKind = uri?.let { detectInputKind(context, it) }
         inputVideoCodec = null
         inputAudioCodec = null
@@ -104,7 +115,6 @@ class FFmpegViewModel : ViewModel() {
             }
         }
     }
-
 
     private val videoRemuxAllowlist = mapOf(
         FFmpegTargetFormat.MP4 to setOf("video/avc", "video/hevc", "video/av01", "video/mp4v-es"),
@@ -139,8 +149,9 @@ class FFmpegViewModel : ViewModel() {
         }
     }
 
-    fun startingConversion(context: Context, inputUri: Uri, targetFormat: FFmpegTargetFormat) {
-        updateInputKind(context)
+    fun startingConversion(inputUri: Uri, targetFormat: FFmpegTargetFormat) {
+        val context = getApplication<Application>()
+        updateInputKind()
         if (!isConversionAllowed()) {
             fail(
                 flavourFailMessage = flavourMessage.random(),
@@ -150,7 +161,6 @@ class FFmpegViewModel : ViewModel() {
         }
 
         ffmpegJob = viewModelScope.launch {
-
             val originalName = getDisplayName(context, inputUri) ?: "Converted_to_${UUID.randomUUID()}"
 
             val inputData = workDataOf(
@@ -164,66 +174,65 @@ class FFmpegViewModel : ViewModel() {
                 .setInputData(inputData)
                 .build()
 
-            val workManager = WorkManager.getInstance(context)
             workManager.enqueue(request)
-
             activeProcess = request.id
 
-            state = FFmpegStatus.Converting(0f, targetFormat, inputUri, FFmpegLogs)
+            _state.value = FFmpegStatus.Converting(0f, targetFormat, inputUri, _ffmpegLogs.value)
 
             workManager
                 .getWorkInfoByIdFlow(request.id)
                 .filterNotNull()
                 .onEach { workInfo ->
-                when (workInfo.state) {
-                    WorkInfo.State.RUNNING -> {
-                        val progress = workInfo.progress.getFloat("progress", 0f)
-                        val logs = workInfo.progress.getString("line")
+                    when (workInfo.state) {
+                        WorkInfo.State.RUNNING -> {
+                            val progress = workInfo.progress.getFloat("progress", 0f)
+                            val logs = workInfo.progress.getString("line")
 
-                        if (!logs.isNullOrBlank()) {
-                            FFmpegLogs = (FFmpegLogs + "\n" + logs)
+                            if (!logs.isNullOrBlank()) {
+                                _ffmpegLogs.update { it + "\n" + logs }
+                            }
+                            _state.value = FFmpegStatus.Converting(progress, targetFormat, inputUri, _ffmpegLogs.value)
                         }
-                        state = FFmpegStatus.Converting(progress, targetFormat, inputUri, FFmpegLogs)
+
+                        WorkInfo.State.SUCCEEDED -> {
+                            val outputFile = workInfo.outputData.getString("outputFile")?.toUri()
+                            _state.value = FFmpegStatus.Loaded(targetFormat, inputUri, _ffmpegLogs.value, outputFile = outputFile)
+                            activeProcess = null
+                        }
+
+                        WorkInfo.State.FAILED -> {
+                            val rawError =
+                                workInfo.outputData.getString("error") ?: "Unknown error (worker returned no data)"
+                            fail(
+                                flavourFailMessage = flavourMessage.random(),
+                                rawError = rawError
+                            )
+                            activeProcess = null
+                        }
+
+                        WorkInfo.State.CANCELLED -> {
+                            _state.value = FFmpegStatus.Idle
+                            activeProcess = null
+                        }
+
+                        else -> {}
                     }
-
-                    WorkInfo.State.SUCCEEDED -> {
-                        val outputFile = workInfo.outputData.getString("outputFile")?.toUri()
-                        state = FFmpegStatus.Loaded(targetFormat, inputUri, FFmpegLogs, outputFile = outputFile)
-                        activeProcess = null
-                    }
-
-                    WorkInfo.State.FAILED -> {
-                        val rawError =
-                            workInfo.outputData.getString("error") ?: "Unknown error (worker returned no data)"
-                        fail(
-                            flavourFailMessage = flavourMessage.random(),
-                            rawError = rawError
-                        )
-                        activeProcess = null
-                    }
-
-                    WorkInfo.State.CANCELLED -> {
-                        state = FFmpegStatus.Idle
-                        activeProcess = null
-                    }
-
-                    else -> {}
-                }
-            }.first { it.state.isFinished }
-
+                }.first { it.state.isFinished }
         }
     }
 
-    fun cancelButton(context: Context) {
+    fun cancelButton() {
         activeProcess?.let { id ->
-            WorkManager.getInstance(context).cancelWorkById(id)
+            workManager.cancelWorkById(id)
         }
         ffmpegJob?.cancel()
         ffmpegJob = null
-        state = FFmpegStatus.Idle
-        inputUri = null
-        FFmpegLogs = ""
-        selectedFormat = FFmpegTargetFormat.WAV
+        _state.value = FFmpegStatus.Idle
+        _inputUri.value = null
+        _ffmpegLogs.value = ""
+        inputKind = null
+        inputVideoCodec = null
+        inputAudioCodec = null
         activeProcess = null
     }
 }

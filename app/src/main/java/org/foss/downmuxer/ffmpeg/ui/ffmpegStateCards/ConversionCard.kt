@@ -114,7 +114,7 @@ fun ConversionCard(
                 activeColor = DownmuxerColors.downmuxerErrorCardColor,
                 activeIconColor = DownmuxerColors.white,
                 image = if (conversionState == ProgressState.Done) R.drawable.undo else R.drawable.close,
-                onClick = { ffmpegViewModel.cancelButton(context) }
+                onClick = ffmpegViewModel::cancelButton
             )
 
             IconTextButton(

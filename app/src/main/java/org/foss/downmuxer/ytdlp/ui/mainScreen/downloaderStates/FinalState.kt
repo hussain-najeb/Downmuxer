@@ -1,7 +1,5 @@
 package org.foss.downmuxer.ytdlp.ui.mainScreen.downloaderStates
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,7 +18,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import org.foss.downmuxer.R
@@ -43,7 +40,7 @@ fun FinishedDownloadCard(
     onCancel: () -> Unit,
     navController: NavController,
     snackbarHostState: SnackbarHostState,
-    settingsViewModel: DownloaderSettingsViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    settingsViewModel: DownloaderSettingsViewModel
 ) {
 
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()

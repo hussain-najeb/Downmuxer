@@ -1,14 +1,13 @@
 package org.foss.downmuxer.ffmpeg.ui.ffmpegStateCards
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.foss.downmuxer.components.ffmpegComponents.FFmpegCard
 import org.foss.downmuxer.ffmpeg.logic.FFmpegViewModel
 import org.foss.downmuxer.ffmpeg.ui.MediaThumbnailImage
@@ -17,10 +16,10 @@ import org.foss.downmuxer.ui.theme.DownmuxerColors
 
 @Composable
 fun MidConversionProcess(
-    ffmpegViewModel: FFmpegViewModel = viewModel(
-        viewModelStoreOwner = LocalActivity.current as ComponentActivity
-    )
+    ffmpegViewModel: FFmpegViewModel
 ) {
+    val inputUri by ffmpegViewModel.inputUri.collectAsStateWithLifecycle()
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -29,13 +28,13 @@ fun MidConversionProcess(
             modifier = Modifier
                 .padding(15.dp)
         ) {
-            if (ffmpegViewModel.inputUri != null) {
+            if (inputUri != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                 ) {
                     MediaThumbnailImage(
-                        uri = ffmpegViewModel.inputUri,
+                        uri = inputUri,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxWidth()

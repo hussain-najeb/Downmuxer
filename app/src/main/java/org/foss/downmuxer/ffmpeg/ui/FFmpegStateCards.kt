@@ -3,7 +3,6 @@ package org.foss.downmuxer.ffmpeg.ui
 import androidx.compose.animation.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import org.foss.downmuxer.ffmpeg.logic.FFmpegStatus
 import org.foss.downmuxer.ffmpeg.logic.FFmpegViewModel
@@ -19,9 +18,7 @@ fun FFmepgState(
     ffmpegViewModel: FFmpegViewModel,
     navController: NavController
 ) {
-
     val spatialSpec = MaterialTheme.motionScheme
-    val context = LocalContext.current
 
     AnimatedContent(
         targetState = state,
@@ -42,11 +39,11 @@ fun FFmepgState(
     ) { targetState ->
         when (targetState) {
             is FFmpegStatus.Idle -> {
-                IdleCard()
+                IdleCard(ffmpegViewModel = ffmpegViewModel)
             }
 
             is FFmpegStatus.MidConversion -> {
-                MidConversionProcess()
+                MidConversionProcess(ffmpegViewModel = ffmpegViewModel)
             }
 
             is FFmpegStatus.Converting -> {
@@ -72,7 +69,7 @@ fun FFmepgState(
                 FFmpegErrorMassage(
                     errorMessage = targetState.flavourMessage,
                     rawError = targetState.rawError,
-                    onCancel = { ffmpegViewModel.cancelButton(context) }
+                    onCancel = ffmpegViewModel::cancelButton
                 )
             }
         }

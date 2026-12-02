@@ -1,14 +1,13 @@
 package org.foss.downmuxer.ffmpeg.ui
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import org.foss.downmuxer.components.generalComponents.LargeTopBarScaffold
 import org.foss.downmuxer.ffmpeg.logic.FFmpegViewModel
@@ -17,8 +16,9 @@ import org.foss.downmuxer.ui.theme.DownmuxerColors
 @Composable
 fun ConverterScreen(
     navController: NavController,
-    ffmpegViewModel: FFmpegViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    ffmpegViewModel: FFmpegViewModel
 ) {
+    val state by ffmpegViewModel.state.collectAsStateWithLifecycle()
 
     LargeTopBarScaffold(
         title = "Converter",
@@ -31,7 +31,7 @@ fun ConverterScreen(
                 .padding(paddingValues)
         ) {
             FFmepgState(
-                ffmpegViewModel.state,
+                state = state,
                 navController = navController,
                 ffmpegViewModel = ffmpegViewModel
             )

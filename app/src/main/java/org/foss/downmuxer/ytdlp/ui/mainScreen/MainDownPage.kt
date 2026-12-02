@@ -2,8 +2,6 @@ package org.foss.downmuxer.ytdlp.ui.mainScreen
 
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,7 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.foss.downmuxer.R
@@ -57,7 +54,7 @@ import org.foss.downmuxer.ytdlp.ui.mainScreen.downloaderStates.DownloaderCards
 fun DownloadContent(
     navController: NavController,
     downloaderSettings: DownloaderSettingsViewModel,
-    downloaderViewModel: DownloaderViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    downloaderViewModel: DownloaderViewModel
 ) {
     val settings by downloaderSettings.settings.collectAsStateWithLifecycle()
     val videoConversionWarning = settings.videoComp
@@ -66,19 +63,21 @@ fun DownloadContent(
     val scope = rememberCoroutineScope()
 
     val session = downloaderViewModel.main
+    val sessionState by session.state.collectAsStateWithLifecycle()
+    val downloadUrl by session.downloadUrl.collectAsStateWithLifecycle()
     val doingTask =
-        session.state is DownloadStatus.LoadingMetadata ||
-             session.state is DownloadStatus.Downloading ||
-             session.state is DownloadStatus.UserArgs ||
-             session.state is DownloadStatus.Completed ||
-             session.state is DownloadStatus.Error
+        sessionState is DownloadStatus.LoadingMetadata ||
+            sessionState is DownloadStatus.Downloading ||
+            sessionState is DownloadStatus.UserArgs ||
+            sessionState is DownloadStatus.Completed ||
+            sessionState is DownloadStatus.Error
 
-    val isError = session.state is DownloadStatus.Error
+    val isError = sessionState is DownloadStatus.Error
     val clipboard = LocalClipboard.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val submitUrl = {
         keyboardController?.hide()
-        if (session.downloadUrl.isBlank()) {
+        if (downloadUrl.isBlank()) {
             scope.launch {
                 snackbarHostState.showSnackbar(
                     message = "Please enter a URL", duration = SnackbarDuration.Short
@@ -129,10 +128,11 @@ fun DownloadContent(
                 Connections() // Just some stuff with the various connection types
 
                 DownloaderCards(
-                    session.state,
+                    sessionState,
                     session,
                     navController = navController,
-                    snackbarHostState = snackbarHostState
+                    snackbarHostState = snackbarHostState,
+                    settingsViewModel = downloaderSettings
                 )
 
                 Spacer(modifier = Modifier.padding(top = 16.dp))
@@ -142,7 +142,7 @@ fun DownloadContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 15.dp, end = 15.dp),
-                        value = session.downloadUrl,
+                        value = downloadUrl,
                         isError = isError,
                         shape = RoundedCornerShape(8.dp),
                         singleLine = true,
@@ -161,7 +161,7 @@ fun DownloadContent(
                             unfocusedContainerColor = DownmuxerColors.warmPurple,
                             focusedContainerColor = DownmuxerColors.darkPurple
                         ),
-                        onValueChange = { txt -> session.downloadUrl = txt },
+                        onValueChange = session::updateUrl,
                         placeholder = {
                             Text(
                                 text = "Type URL Here",
@@ -173,7 +173,7 @@ fun DownloadContent(
                         },
                         trailingIcon = {
                             androidx.compose.animation.AnimatedVisibility(
-                                visible = session.downloadUrl.isNotEmpty(),
+                                visible = downloadUrl.isNotEmpty(),
                                 enter = slideInVertically(tween(70)) + fadeIn(tween(100)),
                                 exit = slideOutVertically(tween(70)) + fadeOut(tween(100))
                             ) {
@@ -182,7 +182,7 @@ fun DownloadContent(
                                         .size(50.dp)
                                         .padding(end = 2.dp),
                                     transparency = true,
-                                    onClick = { session.downloadUrl = "" }
+                                    onClick = { session.updateUrl("") }
                                 )
                             }
                         },
@@ -222,7 +222,7 @@ fun DownloadContent(
                                     null
                                 }
                                 if (!text.isNullOrBlank()) {
-                                    session.downloadUrl = text.trim()
+                                    session.updateUrl(text.trim())
                                 } else {
                                     snackbarHostState.showSnackbar(
                                         message = "Empty clipboard",

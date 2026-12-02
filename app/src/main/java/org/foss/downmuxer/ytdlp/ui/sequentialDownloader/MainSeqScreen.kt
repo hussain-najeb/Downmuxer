@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import org.foss.downmuxer.R
 import org.foss.downmuxer.components.downloaderComponents.SequentialModalSheet
@@ -21,10 +21,11 @@ import org.foss.downmuxer.ytdlp.ui.sequentialDownloader.stateMachine.SequentialS
 @Composable
 fun SequentialContent(
     navController: NavController,
-    sequentialViewModel: SequentialViewModel
+    sequentialViewModel: SequentialViewModel,
+    downloaderSettingsViewModel: DownloaderSettingsViewModel
 ) {
-    val downloaderSettingsViewModel: DownloaderSettingsViewModel = viewModel()
-    val state = sequentialViewModel.state
+    val state by sequentialViewModel.state.collectAsStateWithLifecycle()
+    val showModalSheet by sequentialViewModel.showModalSheet.collectAsStateWithLifecycle()
 
     var dialogDismiss by remember { mutableStateOf(false) }
     val normalText = SpanStyle(color = DownmuxerColors.white)
@@ -55,7 +56,7 @@ fun SequentialContent(
         }
     )
 
-    if (sequentialViewModel.showModalSheet) SequentialModalSheet(
+    if (showModalSheet) SequentialModalSheet(
         onDismissRequest = sequentialViewModel::hideDeleteDialog,
         downloaderSettingsViewModel = downloaderSettingsViewModel
     )

@@ -7,9 +7,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.foss.downmuxer.R
 import org.foss.downmuxer.components.ffmpegComponents.FFmpegTiles
 import org.foss.downmuxer.ffmpeg.logic.FFmpegTargetFormat
@@ -19,12 +20,11 @@ import org.foss.downmuxer.settings.logic.TilePosition
 
 @Composable
 fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
-
-    val context = LocalContext.current
+    val inputUri by ffmpegViewModel.inputUri.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
 
-    LaunchedEffect(ffmpegViewModel.inputUri) {
-        ffmpegViewModel.updateInputKind(context)
+    LaunchedEffect(inputUri) {
+        ffmpegViewModel.updateInputKind()
     }
 
     val audioOptions = listOf(
@@ -40,9 +40,8 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
             description = "Best compatible format",
             image = R.drawable.mp3,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.MP3
-                ffmpegViewModel.inputUri?.let { uri ->
-                    ffmpegViewModel.startingConversion(context, uri, FFmpegTargetFormat.MP3)
+                inputUri?.let { uri ->
+                    ffmpegViewModel.startingConversion(uri, FFmpegTargetFormat.MP3)
                 }
             },
             position = TilePosition.MIDDLE
@@ -52,10 +51,8 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
             description = "Flac is a lossless audio format with a big files size",
             image = R.drawable.flac,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.FLAC
-                ffmpegViewModel.inputUri?.let { uri ->
+                inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
-                        context,
                         inputUri = uri,
                         targetFormat = FFmpegTargetFormat.FLAC
                     )
@@ -68,10 +65,8 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
             description = "A WAV file gives the highest possible audio quality, but a MASSIVE file size",
             image = R.drawable.wav,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.WAV
-                ffmpegViewModel.inputUri?.let { uri ->
+                inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
-                        context,
                         inputUri = uri,
                         targetFormat = FFmpegTargetFormat.WAV
                     )
@@ -84,10 +79,8 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
             description = "OGG is a lower quality format, with a much lower file size",
             image = R.drawable.ogg,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.OGG
-                ffmpegViewModel.inputUri?.let { uri ->
+                inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
-                        context,
                         inputUri = uri,
                         targetFormat = FFmpegTargetFormat.OGG
                     )
@@ -100,10 +93,8 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
             description = "M4A is a modern, high-efficiency format that is smaller than WAV and FLAC and better quality than OGG",
             image = R.drawable.m4p,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.M4A
-                ffmpegViewModel.inputUri?.let { uri ->
+                inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
-                        context,
                         inputUri = uri,
                         targetFormat = FFmpegTargetFormat.M4A
                     )

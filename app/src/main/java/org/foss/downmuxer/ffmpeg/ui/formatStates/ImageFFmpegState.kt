@@ -7,9 +7,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.foss.downmuxer.R
 import org.foss.downmuxer.components.ffmpegComponents.FFmpegTiles
 import org.foss.downmuxer.ffmpeg.logic.FFmpegTargetFormat
@@ -22,12 +23,11 @@ fun ImageConversionState(
     ffmpegViewModel: FFmpegViewModel,
     onBack: () -> Unit
 ) {
-
-    val context = LocalContext.current
+    val inputUri by ffmpegViewModel.inputUri.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
 
-    LaunchedEffect(ffmpegViewModel.inputUri) {
-        ffmpegViewModel.updateInputKind(context)
+    LaunchedEffect(inputUri) {
+        ffmpegViewModel.updateInputKind()
     }
 
     val imageOptions = listOf(
@@ -43,10 +43,8 @@ fun ImageConversionState(
             description = "it is a short, animated image file that plays on an endless loop without any sound",
             image = R.drawable.gif,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.GIF
-                ffmpegViewModel.inputUri?.let { uri ->
+                inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
-                        context,
                         inputUri = uri,
                         targetFormat = FFmpegTargetFormat.GIF
                     )
@@ -59,10 +57,8 @@ fun ImageConversionState(
             description = "JPEG is a compressed digital image format designed to balance small file sizes with high photo quality",
             image = R.drawable.jpg,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.JPG
-                ffmpegViewModel.inputUri?.let { uri ->
+                inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
-                        context,
                         inputUri = uri,
                         targetFormat = FFmpegTargetFormat.JPG
                     )
@@ -75,10 +71,8 @@ fun ImageConversionState(
             description = "PNG is an uncompressed image format that supports sharp detail, crisp text, and transparent backgrounds",
             image = R.drawable.png,
             onClick = {
-                ffmpegViewModel.selectedFormat = FFmpegTargetFormat.PNG
-                ffmpegViewModel.inputUri?.let { uri ->
+                inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
-                        context,
                         inputUri = uri,
                         targetFormat = FFmpegTargetFormat.PNG
                     )

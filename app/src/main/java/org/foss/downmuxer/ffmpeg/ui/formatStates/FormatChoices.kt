@@ -3,7 +3,6 @@ package org.foss.downmuxer.ffmpeg.ui.formatStates
 import androidx.compose.animation.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
 import org.foss.downmuxer.ffmpeg.logic.FFmpegViewModel
 import org.foss.downmuxer.ffmpeg.logic.MediaKind
 
@@ -15,7 +14,6 @@ fun FormatList(
 
     var pickedKind by remember { mutableStateOf(MediaKind.Idle) }
     val spatialSpec = MaterialTheme.motionScheme
-    val context = LocalContext.current
 
     AnimatedContent(
         targetState = pickedKind,
@@ -54,7 +52,7 @@ fun FormatList(
             )
 
             MediaKind.Cancel -> {
-                ffmpegViewModel.cancelButton(context)
+                ffmpegViewModel.cancelButton()
             }
         }
     }

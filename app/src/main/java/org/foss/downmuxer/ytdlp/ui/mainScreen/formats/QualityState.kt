@@ -3,7 +3,6 @@ package org.foss.downmuxer.ytdlp.ui.mainScreen.formats
 import androidx.compose.animation.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.DownloadSession
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.FormatKind
 
@@ -13,7 +12,6 @@ fun QualityState(session: DownloadSession) {
 
     var pickedFormat by remember { mutableStateOf(FormatKind.Idle) }
     val spatialSpec = MaterialTheme.motionScheme
-    val context = LocalContext.current
 
     AnimatedContent(
         targetState = pickedFormat,
@@ -35,20 +33,20 @@ fun QualityState(session: DownloadSession) {
         when (targetState) {
             FormatKind.Idle -> IdleQualityChoices(
                 onPick = { pickedFormat = it },
-                onCancel = { session.cancelButton(context) }
+                onCancel = session::cancelButton
             )
 
             FormatKind.Audio -> AudioQualityChoices(
                 onBack = { pickedFormat = FormatKind.Idle },
                 onQualitySelected = { quality ->
-                    session.startingDownload(context, audio = quality, video = null)
+                    session.startingDownload(audio = quality, video = null)
                 }
             )
 
             FormatKind.Video -> VideoQualityChoices(
                 onBack = { pickedFormat = FormatKind.Idle },
                 onQualitySelected = { quality ->
-                    session.startingDownload(context, video = quality, audio = null)
+                    session.startingDownload(video = quality, audio = null)
                 }
             )
         }

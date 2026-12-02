@@ -4,8 +4,8 @@ import androidx.compose.animation.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
+import org.foss.downmuxer.settings.logic.DownloaderSettingsViewModel
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.DownloadSession
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.DownloadStatus
 import org.foss.downmuxer.ytdlp.ui.mainScreen.formats.QualityState
@@ -15,10 +15,9 @@ fun DownloaderCards(
     state: DownloadStatus,
     session: DownloadSession,
     navController: NavController,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
+    settingsViewModel: DownloaderSettingsViewModel
 ) {
-
-    val context = LocalContext.current
     val spatialSpec = MaterialTheme.motionScheme
 
     AnimatedContent(
@@ -50,7 +49,7 @@ fun DownloaderCards(
             is DownloadStatus.LoadingMetadata -> {
                 LoadingCard(
                     state = targetState,
-                    onCancel = { session.cancelButton(context) }
+                    onCancel = session::cancelButton
                 )
             }
 
@@ -60,13 +59,14 @@ fun DownloaderCards(
                         metadata = metadata,
                         status = state,
                         progress = targetState.downloadProgress,
-                        onCancel = { session.cancelButton(context) },
+                        onCancel = session::cancelButton,
                         navController = navController,
-                        snackbarHostState = snackbarHostState
+                        snackbarHostState = snackbarHostState,
+                        settingsViewModel = settingsViewModel
                     )
                 } ?: LoadingCard(
                     state = DownloadStatus.LoadingMetadata,
-                    onCancel = { session.cancelButton(context) }
+                    onCancel = session::cancelButton
                 )
             }
 
@@ -75,9 +75,10 @@ fun DownloaderCards(
                     targetState.metadata,
                     status = state,
                     progress = 100f,
-                    onCancel = { session.cancelButton(context) },
+                    onCancel = session::cancelButton,
                     navController = navController,
-                    snackbarHostState = snackbarHostState
+                    snackbarHostState = snackbarHostState,
+                    settingsViewModel = settingsViewModel
                 )
             }
 
@@ -85,7 +86,7 @@ fun DownloaderCards(
                 ErrorCard(
                     flavourMessage = targetState.errorMessage,
                     rawError = targetState.rawError,
-                    onCancel = { session.cancelButton(context) }
+                    onCancel = session::cancelButton
                 )
             }
         }

@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,9 +34,6 @@ fun SeqDownloadCard(
     sequentialViewModel: SequentialViewModel,
     onCancelRequest: () -> Unit
 ) {
-
-    val context = LocalContext.current
-
     val rotationDuration = rememberInfiniteTransition()
 
     val rotation by rotationDuration.animateFloat(
@@ -152,9 +148,7 @@ fun SeqDownloadCard(
                 modifier = Modifier.padding(5.dp),
                 image = R.drawable.cancel_queue,
                 text = "Cancel Queue",
-                onClick = {
-                    sequentialViewModel.allDestroyer(context)
-                }
+                onClick = sequentialViewModel::allDestroyer
             )
         }
     }
