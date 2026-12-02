@@ -1,7 +1,0 @@
-Initial public release (v0.5):
-- yt-dlp media downloader (144p to 4K video and audio quality presets)
-- Quick Downloads from clipboard and Sequential background queue
-- On-device FFmpeg converter for video, audio, and image formats
-- Android Share Sheet support for links and local media files
-- Local download history, SponsorBlock, aria2c, QuickJS-NG, and curl_cffi support
-- In-app on-demand yt-dlp channel updater (Stable, Nightly, Master)
