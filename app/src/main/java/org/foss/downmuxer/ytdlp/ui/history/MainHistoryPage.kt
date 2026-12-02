@@ -57,9 +57,9 @@ fun History(
     }
 
     if (state.deleteAll == true)
-    DeleteDatabaseDialog(
-        onDismissRequest = downloadsDatabaseViewModel::hideDeleteAll,
-        deletedItem = downloadsDatabaseViewModel::deleteAll
+        DeleteDatabaseDialog(
+            onDismissRequest = downloadsDatabaseViewModel::hideDeleteAll,
+            deletedItem = downloadsDatabaseViewModel::deleteAll
     )
 
 

@@ -2,7 +2,6 @@ package org.foss.downmuxer.ytdlp.ui.history
 
 
 import android.view.WindowManager
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -61,7 +60,6 @@ fun DeleteDatabaseDialog(
                 .padding(8.dp),
             shape = RoundedCornerShape(12.dp),
             color = DownmuxerColors.darkPurple,
-            border = BorderStroke(1.dp, DownmuxerColors.downmuxerHelperBorder),
         ) {
             Column(
                 modifier = Modifier.padding(2.dp)
