@@ -85,6 +85,21 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                 )
             )
         }
+        if (ffmpegViewModel.isVideoTargetSupported(FFmpegTargetFormat.WEBM)) {
+            add(
+                InfoListClass(
+                    title = "WEBM",
+                    onClick = {
+                        inputUri?.let { uri ->
+                            ffmpegViewModel.startingConversion(
+                                inputUri = uri,
+                                targetFormat = FFmpegTargetFormat.WEBM
+                            )
+                        }
+                    },
+                )
+            )
+        }
     }
 
     Column(
@@ -103,20 +118,6 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     )
                 }
             }
-        }
-        if (ffmpegViewModel.isVideoTargetSupported(FFmpegTargetFormat.WEBM)) {
-            FormatTiles(
-                title = "WEBM",
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    inputUri?.let { uri ->
-                        ffmpegViewModel.startingConversion(
-                            inputUri = uri,
-                            targetFormat = FFmpegTargetFormat.WEBM
-                        )
-                    }
-                },
-            )
         }
         FormatTiles(
             title = "Back",

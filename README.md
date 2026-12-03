@@ -79,7 +79,7 @@ Instead of shipping a second copy of FFmpeg, **Downmuxer** reuses the **FFmpeg 9
 - Pick any local media file — or send one directly from your gallery/file manager using **Share → Downmuxer** — and convert between:
   - **Video:** `MP4`, `MKV`, `MOV`, `AVI`, `WEBM`
   - **Audio:** `WAV`, `MP3`, `M4A`, `FLAC`, `OGG`, `OPUS`
-  - **Images:** `GIF`, `JPG`, `PNG`
+  - **Images:** `GIF`, `JPG`, `PNG`, `WEBP`
 - Tune audio bitrate (`64k`–`320k`), audio normalization, mono downmix, video compression, target resolution, CRF quality, thread limits, and **MediaCodec** hardware acceleration in **Preferences → Converter Settings**.
 - Conversions run in a foreground **WorkManager** worker with live progress parsed from `ffprobe` + `ffmpeg -progress`, tap-to-open completion/failure notifications, a full log viewer, and a **Play** button right on the finished card.
 
