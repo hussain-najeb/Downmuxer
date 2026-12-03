@@ -2,6 +2,7 @@ package org.foss.downmuxer.ytdlp.ui.history
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,7 +10,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.foss.downmuxer.R
-import org.foss.downmuxer.components.buttons.InfoHistoryButton
+import org.foss.downmuxer.components.buttons.StandardButton
 import org.foss.downmuxer.ui.theme.DownmuxerColors
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.resolutionFormatting
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.videoTime
@@ -49,24 +49,23 @@ fun HistoryCard(
 
     val titleColor by animateColorAsState(
         targetValue = if (isPressed) DownmuxerColors.offWhiteTextColor else DownmuxerColors.white,
-        label = "color of main title of main page"
+        animationSpec = tween(200)
     )
 
     val descriptionBackground by animateColorAsState(
         targetValue = if (isPressed) DownmuxerColors.downmuxerSurface else DownmuxerColors.darkPurple,
-        label = "color of main background of the description surface"
+        animationSpec = tween(200)
     )
 
     val size by animateFloatAsState(
         targetValue = if (isPressed) 0.98f else 1f,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = ""
+        animationSpec = tween(200)
     )
 
     val borderColor by animateColorAsState(
         targetValue = if (isPressed) DownmuxerColors.warmBlue else DownmuxerColors.skyBlue,
+        animationSpec = tween(200)
     )
-
 
     Surface(
         modifier = Modifier
@@ -79,10 +78,10 @@ fun HistoryCard(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null
-            ) {}
+            ) { }
             .height(100.dp),
         color = descriptionBackground,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, borderColor)
     ) {
         Row(
@@ -95,8 +94,7 @@ fun HistoryCard(
                 shape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
             ) {
                 Box(
-                    modifier = Modifier
-                        .wrapContentSize()
+                    modifier = Modifier.wrapContentSize()
                 ) {
                     AsyncImage(
                         model = thumbnail,
@@ -106,7 +104,7 @@ fun HistoryCard(
                         error = painterResource(id = R.drawable.file_error),
                         modifier = Modifier
                             .aspectRatio(16f / 9f)
-                            .clip(shape = RoundedCornerShape(8.dp))
+                            .clip(shape = RoundedCornerShape(12.dp))
                     )
                     Box(
                         modifier = Modifier
@@ -196,10 +194,12 @@ fun HistoryCard(
                             }
                         }
                     }
-                    InfoHistoryButton(
+                    StandardButton(
                         modifier = Modifier
+                            .padding(4.dp)
                             .align(Alignment.Bottom),
-                        onClick = onMenuClick
+                        onClick = onMenuClick,
+                        image = R.drawable.info
                     )
                 }
             }

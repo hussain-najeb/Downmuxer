@@ -26,7 +26,8 @@ import org.foss.downmuxer.ui.theme.DownmuxerColors
 @Composable
 fun DeleteDatabaseDialog(
     deletedItem: () -> Unit,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    allPrompt: Boolean
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -55,7 +56,7 @@ fun DeleteDatabaseDialog(
 
         Surface(
             modifier = Modifier
-                .height(130.dp)
+                .height(230.dp)
                 .fillMaxWidth()
                 .padding(8.dp),
             shape = RoundedCornerShape(12.dp),
@@ -71,32 +72,46 @@ fun DeleteDatabaseDialog(
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Text(
-                        text = "Confirm Deletion",
+                        text = "Delete item?",
                         fontSize = 22.sp,
                         fontStyle = FontStyle.Normal,
                         fontWeight = FontWeight.SemiBold,
                         color = DownmuxerColors.white
                     )
                 }
-                Row(
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .padding(8.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Text(
+                        text = if (allPrompt) "Are you sure you want to delete all items from the history entry?" else "Are you sure you want to delete this item from the history entry?",
+                        fontSize = 16.sp,
+                        fontStyle = FontStyle.Normal,
+                        color = DownmuxerColors.offWhiteTextColor
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
                         .padding(5.dp),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    verticalArrangement = Arrangement.Bottom
                 ) {
                     IconTextButton(
                         modifier = Modifier
-                            .padding(5.dp),
-                        text = "Cancel",
-                        onClick = onDismissRequest
-                    )
-                    IconTextButton(
-                        modifier = Modifier
+                            .fillMaxWidth()
                             .padding(5.dp),
                         inActiveColor = DownmuxerColors.downmuxerTextError,
                         text = "Delete",
                         onClick = deletedItem,
+                    )
+                    IconTextButton(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(5.dp),
+                        text = "Cancel",
+                        onClick = onDismissRequest
                     )
                 }
             }

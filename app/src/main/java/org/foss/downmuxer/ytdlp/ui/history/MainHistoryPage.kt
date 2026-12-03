@@ -52,14 +52,16 @@ fun History(
     state.selectedDelete?.let {
         DeleteDatabaseDialog(
             onDismissRequest = downloadsDatabaseViewModel::hideDeleteDialog,
-            deletedItem = { downloadsDatabaseViewModel.deleteDownload(it) }
+            deletedItem = { downloadsDatabaseViewModel.deleteDownload(it) },
+            allPrompt = false
         )
     }
 
     if (state.deleteAll == true)
         DeleteDatabaseDialog(
             onDismissRequest = downloadsDatabaseViewModel::hideDeleteAll,
-            deletedItem = downloadsDatabaseViewModel::deleteAll
+            deletedItem = downloadsDatabaseViewModel::deleteAll,
+            allPrompt = true
     )
 
 

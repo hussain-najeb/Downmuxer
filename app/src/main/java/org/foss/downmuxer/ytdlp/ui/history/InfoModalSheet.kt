@@ -110,8 +110,8 @@ fun InfoModalSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(start = 10.dp)
-                            .size(140.dp),
+                            .padding(4.dp)
+                            .size(190.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         AsyncImage(
@@ -119,33 +119,31 @@ fun InfoModalSheet(
                             contentDescription = imageDescription,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
+                                .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .border(1.dp, DownmuxerColors.white, RoundedCornerShape(12.dp)),
                         )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .wrapContentSize()
-                            .padding(14.dp),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
-                        StandardButton(
+                        Box(
                             modifier = Modifier
-                                .size(80.dp)
-                                .padding(6.dp),
-                            image = R.drawable.vlc,
-                            iconModifier = Modifier.size(50.dp),
-                            onClick = {
-                                if (!context.openMedia(uri.toUri())) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            "Couldn't open selected media",
-                                            duration = SnackbarDuration.Short
-                                        )
+                                .fillMaxSize()
+                                .padding(10.dp),
+                            contentAlignment = Alignment.BottomCenter
+                        ) {
+                            StandardButton(
+                                modifier = Modifier,
+                                image = R.drawable.vlc,
+                                onClick = {
+                                    if (!context.openMedia(uri.toUri())) {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                "Couldn't open selected media",
+                                                duration = SnackbarDuration.Short
+                                            )
+                                        }
                                     }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
                 Box(
@@ -209,11 +207,19 @@ fun InfoModalSheet(
                         Text(
                             text = "Extractor: $extractor",
                             fontSize = 20.sp,
-                            color = DownmuxerColors.white,
+                            color = if (extractor.contains(
+                                    "youtube",
+                                    ignoreCase = true
+                                )
+                            ) DownmuxerColors.errDark else DownmuxerColors.white,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(bottom = 7.dp, start = 6.dp, top = 6.dp)
                         )
+
+                        Spacer(modifier = Modifier.height(7.dp))
+
                     }
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -230,7 +236,10 @@ fun InfoModalSheet(
                     }
                 }
             }
-            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+
+            Box(
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) {
                 AppSnackBar(snackbarHostState)
             }
         }
