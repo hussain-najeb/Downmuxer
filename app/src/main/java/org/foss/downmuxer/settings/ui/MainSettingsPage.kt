@@ -93,7 +93,7 @@ fun SettingsScreen(
             ) { settingsList ->
                 TileOptions(
                     title = settingsList.title,
-                    description = settingsList.description,
+                    description = settingsList.description ?: "",
                     activeColor = settingsList.activeColor,
                     contentColor = settingsList.contentColor,
                     shape = settingsList.position.TileShaper(),

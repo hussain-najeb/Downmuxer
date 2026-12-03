@@ -109,7 +109,7 @@ fun SeqWaitCard(
                     .weight(1f)
                     .fillMaxSize()
                     .padding(3.dp),
-                contentAlignment = Alignment.CenterEnd
+                contentAlignment = Alignment.BottomEnd
             ) {
                 CancelButton(
                     transparency = true,

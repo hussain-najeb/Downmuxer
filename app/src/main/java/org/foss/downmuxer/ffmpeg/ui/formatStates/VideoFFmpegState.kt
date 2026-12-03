@@ -136,7 +136,7 @@ fun VideoConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
         videoOption.forEach { option ->
             FFmpegTiles(
                 title = option.title,
-                description = option.description,
+                description = option.description ?: "",
                 image = option.image,
                 onClick = option.onClick,
                 shape = option.position.TileShaper()

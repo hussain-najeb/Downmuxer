@@ -100,7 +100,7 @@ enum class FFmpegTargetFormat(
         videoEncodingProfile = VideoEncodingProfile(
             softwareVideoArgs = listOf("-c:v", "libvpx", "-b:v", "0"),
             hardwareVideoArgs = listOf("-c:v", "vp8_mediacodec", "-b:v", "4M"),
-            audioArgs = listOf("-c:a", "opus", "-strict", "experimental"),
+            audioArgs = listOf("-c:a", "libopus"),
             softwareQualityOption = "-crf",
         ),
     ),
@@ -125,6 +125,13 @@ enum class FFmpegTargetFormat(
         mimeType = "audio/mp4",
         ffmpegExtraArgs = listOf("-vn", "-c:a", "aac"),
         descriptor = "audio(m4a)"
+    ),
+    OPUS(
+        "opus",
+        category = MediaKind.Audio,
+        mimeType = "audio/ogg",
+        ffmpegExtraArgs = listOf("-vn", "-c:a", "libopus"),
+        descriptor = "audio(opus)"
     ),
     FLAC(
         "flac",
@@ -160,7 +167,14 @@ enum class FFmpegTargetFormat(
         mimeType = "image/png",
         ffmpegExtraArgs = listOf("-frames:v", "1"),
         descriptor = "image(png)"
-    )
+    ),
+    WEBP(
+        "webp",
+        category = MediaKind.Image,
+        mimeType = "image/webp",
+        ffmpegExtraArgs = listOf("-frames:v", "1", "-c:v", "libwebp", "-quality", "85"),
+        descriptor = "image(webp)"
+    ),
 }
 
 data class FFmpegUserPrefs(

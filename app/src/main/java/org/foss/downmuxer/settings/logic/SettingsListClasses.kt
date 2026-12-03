@@ -43,11 +43,11 @@ enum class TilePosition {
 // this looks bad, but it could be worse. Hail the god-class!
 data class InfoListClass(
     val title: String,
-    val description: String,
+    val description: String? = null,
     val icon: ImageVector? = null,
     val activeColor: Color? = null,
     val inActiveColor: Color? = null,
-    val contentColor: Color? = null, // this looks really jumbled and is used in one screen for three options but what can you do
+    val contentColor: Color? = null, // this looks really jumbled and is used in one screen for three or four options but what can you do
     val image: Int? = null,
     val position: TilePosition = TilePosition.MIDDLE,
     val route: AppRoute? = null,

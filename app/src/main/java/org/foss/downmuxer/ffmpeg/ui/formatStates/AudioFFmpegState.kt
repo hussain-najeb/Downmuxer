@@ -1,6 +1,7 @@
 package org.foss.downmuxer.ffmpeg.ui.formatStates
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -11,12 +12,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.foss.downmuxer.R
-import org.foss.downmuxer.components.ffmpegComponents.FFmpegTiles
+import org.foss.downmuxer.components.downloaderComponents.FormatTiles
 import org.foss.downmuxer.ffmpeg.logic.FFmpegTargetFormat
 import org.foss.downmuxer.ffmpeg.logic.FFmpegViewModel
 import org.foss.downmuxer.settings.logic.InfoListClass
-import org.foss.downmuxer.settings.logic.TilePosition
 
 @Composable
 fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
@@ -29,27 +28,15 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
 
     val audioOptions = listOf(
         InfoListClass(
-            title = "Back",
-            description = "Choose a different media kind",
-            image = R.drawable.back_arrow,
-            onClick = onBack,
-            position = TilePosition.TOP
-        ),
-        InfoListClass(
             title = "MP3",
-            description = "Best compatible format",
-            image = R.drawable.mp3,
             onClick = {
                 inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(uri, FFmpegTargetFormat.MP3)
                 }
             },
-            position = TilePosition.MIDDLE
         ),
         InfoListClass(
             title = "FLAC",
-            description = "Flac is a lossless audio format with a big files size",
-            image = R.drawable.flac,
             onClick = {
                 inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
@@ -58,12 +45,9 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     )
                 }
             },
-            position = TilePosition.MIDDLE
         ),
         InfoListClass(
             title = "WAV",
-            description = "A WAV file gives the highest possible audio quality, but a MASSIVE file size",
-            image = R.drawable.wav,
             onClick = {
                 inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
@@ -72,12 +56,9 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     )
                 }
             },
-            position = TilePosition.MIDDLE
         ),
         InfoListClass(
             title = "OGG",
-            description = "OGG is a lower quality format, with a much lower file size",
-            image = R.drawable.ogg,
             onClick = {
                 inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
@@ -86,12 +67,9 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     )
                 }
             },
-            position = TilePosition.MIDDLE
         ),
         InfoListClass(
             title = "M4A",
-            description = "M4A is a modern, high-efficiency format that is smaller than WAV and FLAC and better quality than OGG",
-            image = R.drawable.m4p,
             onClick = {
                 inputUri?.let { uri ->
                     ffmpegViewModel.startingConversion(
@@ -100,7 +78,17 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
                     )
                 }
             },
-            position = TilePosition.BOTTOM
+        ),
+        InfoListClass(
+            title = "Opus",
+            onClick = {
+                inputUri?.let { uri ->
+                    ffmpegViewModel.startingConversion(
+                        inputUri = uri,
+                        targetFormat = FFmpegTargetFormat.OPUS
+                    )
+                }
+            },
         ),
     )
     Column(
@@ -109,14 +97,21 @@ fun AudioConversionState(ffmpegViewModel: FFmpegViewModel, onBack: () -> Unit) {
             .padding(bottom = 15.dp)
             .verticalScroll(scrollState)
     ) {
-        audioOptions.forEach { option ->
-            FFmpegTiles(
-                title = option.title,
-                description = option.description,
-                image = option.image,
-                onClick = option.onClick,
-                shape = option.position.TileShaper()
-            )
+        audioOptions.chunked(2).forEach { rowItems ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+                rowItems.forEach { tile ->
+                    FormatTiles(
+                        title = tile.title,
+                        modifier = Modifier.weight(1f),
+                        onClick = { tile.onClick?.invoke() },
+                    )
+                }
+            }
         }
+        FormatTiles(
+            title = "Back",
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onBack
+        )
     }
 }

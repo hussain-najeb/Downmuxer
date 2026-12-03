@@ -22,8 +22,8 @@ import org.foss.downmuxer.ui.theme.DownmuxerColors
 
 @Composable
 fun FormatTiles(
+    modifier: Modifier = Modifier,
     title: String,
-    modifier: Modifier = Modifier.width(160.dp),
     shape: Shape = RoundedCornerShape(8.dp),
     selected: Boolean = false,
     onClick: () -> Unit,
@@ -34,16 +34,18 @@ fun FormatTiles(
     val isHighlighted = isPressed || selected
 
     val surfaceColor by animateColorAsState(
-        targetValue = if (isHighlighted) DownmuxerColors.downmuxerActiveButton else DownmuxerColors.downmuxerInActiveButton
+        targetValue = if (isHighlighted) DownmuxerColors.downmuxerActiveButton else DownmuxerColors.downmuxerInActiveButton,
+        animationSpec = tween(200)
     )
     val contentColor by animateColorAsState(
         targetValue = if (isHighlighted) DownmuxerColors.downriver else DownmuxerColors.white,
-        animationSpec = tween(400)
+        animationSpec = tween(200)
     )
 
 
     Surface(
         modifier = modifier
+            .width(160.dp)
             .padding(2.dp),
         shape = shape,
         contentColor = contentColor,
@@ -51,7 +53,7 @@ fun FormatTiles(
         onClick = onClick,
         color = surfaceColor,
 
-    ) {
+        ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -59,7 +61,6 @@ fun FormatTiles(
         ) {
             Text(
                 text = title,
-                maxLines = 1,
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.align(Alignment.Center)
             )
@@ -76,8 +77,6 @@ fun test26() {
             .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
-
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {

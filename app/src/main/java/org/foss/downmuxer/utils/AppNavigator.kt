@@ -131,7 +131,8 @@ fun DownmuxerAppMainScreen(
                 navController = navController,
                 downloaderSettingsViewModel = downloaderSettingsViewModel,
                 ffmpegViewModel = ffmpegViewModel,
-                downloaderViewModel = downloaderViewModel
+                downloaderViewModel = downloaderViewModel,
+                sequentialViewModel = sequentialViewModel
             )
         }
         composable<MainScreens.Settings> { SettingsScreen(navController) }

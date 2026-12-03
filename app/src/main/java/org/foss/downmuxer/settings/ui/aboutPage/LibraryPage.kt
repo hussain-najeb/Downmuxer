@@ -77,7 +77,7 @@ fun LibraryPage(navController: NavController) {
             libraryList.forEach { aboutList ->
                 TileOptions(
                     title = aboutList.title,
-                    description = aboutList.description,
+                    description = aboutList.description ?: "",
                     activeColor = aboutList.activeColor,
                     contentColor = aboutList.contentColor,
                     shape = aboutList.position.TileShaper(),

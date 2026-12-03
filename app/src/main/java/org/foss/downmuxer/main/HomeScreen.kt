@@ -40,6 +40,8 @@ import org.foss.downmuxer.utils.MainScreens
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.DownloadStatus
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.DownloaderViewModel
 import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.ScreenInfo
+import org.foss.downmuxer.ytdlp.logic.oneTimeDownloader.SequentialStatus
+import org.foss.downmuxer.ytdlp.logic.sequentialDownloader.SequentialViewModel
 import org.foss.downmuxer.ytdlp.ui.quickDownloads.QuickDownloadsStateMachine
 
 @Composable
@@ -47,7 +49,8 @@ fun HomeScreen(
     navController: NavHostController,
     downloaderSettingsViewModel: DownloaderSettingsViewModel,
     ffmpegViewModel: FFmpegViewModel,
-    downloaderViewModel: DownloaderViewModel
+    downloaderViewModel: DownloaderViewModel,
+    sequentialViewModel: SequentialViewModel
 ) {
     val clipboard = LocalClipboard.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -58,11 +61,16 @@ fun HomeScreen(
     val mainSession = downloaderViewModel.main
     val quickState by quickSession.state.collectAsStateWithLifecycle()
     val mainState by mainSession.state.collectAsStateWithLifecycle()
+    val seqState by sequentialViewModel.state.collectAsStateWithLifecycle()
     val ffmpegState by ffmpegViewModel.state.collectAsStateWithLifecycle()
 
-    val enabled = quickState is DownloadStatus.Idle || quickState is DownloadStatus.Error
+    val otherDownloadActive =
+        mainState is DownloadStatus.LoadingMetadata ||
+            mainState is DownloadStatus.Downloading ||
+            seqState.phase == SequentialStatus.SeqDownload
+    val enabled = (quickState is DownloadStatus.Idle || quickState is DownloadStatus.Error) && !otherDownloadActive
     val settings by downloaderSettingsViewModel.settings.collectAsStateWithLifecycle()
-    val quickDownloads = settings.quickDownloads
+    val quickDownloads = settings.quickDownloads && !otherDownloadActive
     val speed = (quickState as? DownloadStatus.Downloading)?.downloadProgress ?: 0f
     val iconRotate by animateFloatAsState(
         targetValue = speed,
@@ -183,7 +191,9 @@ fun HomeScreen(
         contentAlignment = Alignment.BottomStart
     ) {
         val ffState = ffmpegState is FFmpegStatus.Converting
-        val ytState = mainState is DownloadStatus.Downloading || quickState is DownloadStatus.Downloading
+        val ytState = mainState is DownloadStatus.Downloading ||
+            quickState is DownloadStatus.Downloading ||
+            seqState.phase == SequentialStatus.SeqDownload
         HomeCanv(ffColor = ffState, ytColor = ytState)
     } // looks good enough
 

@@ -24,7 +24,7 @@ import org.foss.downmuxer.ui.theme.DownmuxerColors
 @Composable
 fun TileOptions(
     title: String,
-    description: String,
+    description: String? = null,
     shape: Shape = RoundedCornerShape(1.dp),
     icon: ImageVector? = null,
     image: Int? = null,
@@ -111,12 +111,14 @@ fun TileOptions(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
 
-                    Text(
-                        text = description,
-                        modifier = Modifier.padding(1.dp),
-                        maxLines = 4,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    if (description != null) {
+                        Text(
+                            text = description,
+                            modifier = Modifier.padding(1.dp),
+                            maxLines = 4,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
                 TileDivider(liner)
                 content?.invoke()

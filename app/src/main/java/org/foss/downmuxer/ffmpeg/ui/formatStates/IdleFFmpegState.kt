@@ -61,7 +61,7 @@ fun IdleConversionState(onPick: (MediaKind) -> Unit) {
             FFmpegTiles(
                 title = option.title,
                 image = option.image,
-                description = option.description,
+                description = option.description ?: "",
                 onClick = option.onClick,
                 shape = option.position.TileShaper()
             )

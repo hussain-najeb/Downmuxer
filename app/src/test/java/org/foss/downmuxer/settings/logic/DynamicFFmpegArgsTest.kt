@@ -126,7 +126,7 @@ class DynamicFFmpegArgsTest {
     }
 
     @ParameterizedTest
-    @CsvSource("MP4, aac", "MKV, aac", "MOV, aac", "AVI, libmp3lame", "WEBM, opus")
+    @CsvSource("MP4, aac", "MKV, aac", "MOV, aac", "AVI, libmp3lame", "WEBM, libopus")
     fun normalizationReencodesAudioWithoutReencodingVideo(format: FFmpegTargetFormat, encoder: String) {
         val args = buildFFmpegArgs(format, FFmpegUserPrefs(normalizeAudio = true))
 
@@ -137,7 +137,7 @@ class DynamicFFmpegArgsTest {
     }
 
     @ParameterizedTest
-    @CsvSource("WAV, pcm_s16le", "MP3, libmp3lame", "M4A, aac", "FLAC, flac", "OGG, vorbis")
+    @CsvSource("WAV, pcm_s16le", "MP3, libmp3lame", "M4A, aac", "OPUS, libopus", "FLAC, flac", "OGG, vorbis")
     fun normalizationWorksWithAudioTargetArguments(format: FFmpegTargetFormat, encoder: String) {
         val args = buildFFmpegArgs(format, FFmpegUserPrefs(normalizeAudio = true))
 
@@ -201,7 +201,7 @@ class DynamicFFmpegArgsTest {
     }
 
     @ParameterizedTest
-    @EnumSource(FFmpegTargetFormat::class, names = ["GIF", "JPG", "PNG"])
+    @EnumSource(FFmpegTargetFormat::class, names = ["GIF", "JPG", "PNG", "WEBP"])
     fun imageTargetsIgnoreVideoAndAudioSettings(format: FFmpegTargetFormat) {
         val args = buildFFmpegArgs(
             format,
@@ -216,7 +216,12 @@ class DynamicFFmpegArgsTest {
             ),
         )
 
-        assertEquals(if (format == FFmpegTargetFormat.GIF) emptyList() else listOf("-frames:v", "1"), args)
+        val expected = when (format) {
+            FFmpegTargetFormat.GIF -> emptyList()
+            FFmpegTargetFormat.WEBP -> listOf("-frames:v", "1", "-c:v", "libwebp", "-quality", "85")
+            else -> listOf("-frames:v", "1")
+        }
+        assertEquals(expected, args)
     }
 
     @Test
@@ -256,14 +261,24 @@ class DynamicFFmpegArgsTest {
                 "-crf",
                 "23",
                 "-c:a",
-                "opus",
-                "-strict",
-                "experimental",
+                "libopus",
                 "-af",
                 "loudnorm",
             ),
             args,
         )
+    }
+
+    @Test
+    fun opusAudioEncodingUsesLibopusAndRespectsBitrate() {
+        val defaultArgs = buildFFmpegArgs(FFmpegTargetFormat.OPUS, FFmpegUserPrefs())
+        assertEquals(listOf("-vn", "-c:a", "libopus"), defaultArgs)
+
+        val customBitrateArgs = buildFFmpegArgs(
+            FFmpegTargetFormat.OPUS,
+            FFmpegUserPrefs(audioBitrate = "192k", monoDownmix = true),
+        )
+        assertEquals(listOf("-vn", "-c:a", "libopus", "-b:a", "192k", "-ac", "1"), customBitrateArgs)
     }
 
     @Test
