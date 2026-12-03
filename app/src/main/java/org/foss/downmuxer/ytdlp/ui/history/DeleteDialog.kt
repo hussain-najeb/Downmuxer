@@ -72,7 +72,7 @@ fun DeleteDatabaseDialog(
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Text(
-                        text = "Delete item?",
+                        text = if (allPrompt) "Delete Items?" else "Delete Item",
                         fontSize = 22.sp,
                         fontStyle = FontStyle.Normal,
                         fontWeight = FontWeight.SemiBold,
