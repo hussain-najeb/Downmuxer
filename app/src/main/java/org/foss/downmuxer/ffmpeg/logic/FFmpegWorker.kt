@@ -81,7 +81,7 @@ class FFmpegWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         )
             .setSmallIcon(R.drawable.ffmpeg)
             .setContentTitle("Conversion complete")
-            .setContentText("Saved $displayName — tap to view")
+            .setContentText("$displayName is done, tab to view")
             .setAutoCancel(true)
             .setOngoing(false)
             .setOnlyAlertOnce(true)
