@@ -83,7 +83,7 @@ fun HomeScreen(
             screen = MainScreens.Downloader,
             title = "Downloader",
             description = "A modern implementation of ytdlp to android with powerful additions.",
-            image = R.drawable.download,
+            image = R.drawable.download_side_bar,
             buttonIcon = if (quickDownloads) R.drawable.speed else null,
             iconModifier = Modifier.rotate(iconRotate),
             onClick = {
