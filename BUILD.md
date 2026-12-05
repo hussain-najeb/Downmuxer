@@ -48,9 +48,9 @@ Each ABI gets its own deterministic `versionCode` calculated as `baseVersionCode
 
 | ABI | `abiCode` | `versionCode` (at `base = 1`) | Output APK |
 | :--- | ---: | ---: | :--- |
-| `armeabi-v7a` | `1` | `11` | `app-armeabi-v7a-release.apk` |
-| `arm64-v8a` | `2` | `12` | `app-arm64-v8a-release.apk` |
-| `x86_64` | `3` | `13` | `app-x86_64-release.apk` |
+| `armeabi-v7a` | `1` | `11` | `Downmuxer-armeabi-v7a.apk` |
+| `arm64-v8a` | `2` | `12` | `Downmuxer-arm64-v8a.apk` |
+| `x86_64` | `3` | `13` | `Downmuxer-x86_64.apk` |
 
 If you want to build for a **single ABI** without Gradle's `splits` block (for example, in CI), pass `-PnoSplits` and `-PABI_FILTERS`:
 

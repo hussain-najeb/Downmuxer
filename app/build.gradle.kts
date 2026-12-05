@@ -1,4 +1,5 @@
 import com.android.build.api.variant.FilterConfiguration
+import com.android.build.api.variant.impl.VariantOutputImpl
 import java.io.FileInputStream
 import java.util.*
 
@@ -141,8 +142,15 @@ androidComponents {
             } else {
                 abiFilterList.singleOrNull()
             }
-            if (variant.buildType == "release" && abi == "x86_64") {
-                output.enabled.set(false)
+            if (variant.buildType == "release") {
+                if (abi == "x86_64") {
+                    output.enabled.set(false)
+                }
+                if (output is VariantOutputImpl) {
+                    output.outputFileName.set(
+                        if (abi != null) "Downmuxer-$abi.apk" else "Downmuxer.apk"
+                    )
+                }
             }
             val abiCode = abiCodes[abi] ?: 0
             output.versionCode.set(baseVersionCode * 10 + abiCode)
