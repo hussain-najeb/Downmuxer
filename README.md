@@ -41,7 +41,7 @@ Requires **Android 10 (API 29)** or newer.
   - **`arm64-v8a`** — almost all modern Android phones and tablets.
   - **`armeabi-v7a`** — older 32-bit ARM devices.
   - **`x86_64`** — Android emulators and x86_64 Chromebooks/tablets.
-- Or track releases automatically with [**Obtainium**](https://github.com/ImranR98/Obtainium) (and **IzzyOnDroid** once listed).
+- Or track releases automatically with [**Obtainium**](https://github.com/ImranR98/Obtainium).
 
 > [!TIP]
 > Downloaded files are saved to your public `Downloads/downmuxer/` folder via **MediaStore**, and converted files from the FFmpeg tab are saved to `Downloads/downmuxer/converter/`.
