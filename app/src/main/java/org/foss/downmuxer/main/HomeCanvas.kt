@@ -22,11 +22,11 @@ private data class CanvasInfo(
 )
 
 private val circles = listOf(
-    CanvasInfo(DownmuxerColors.darkPurple, 230.dp to 270.dp),
-    CanvasInfo(DownmuxerColors.warmPurple, 190.dp to 230.dp),
-    CanvasInfo(DownmuxerColors.warmBlue,   150.dp to 190.dp),
-    CanvasInfo(DownmuxerColors.skyBlue,    110.dp to 150.dp),
-    CanvasInfo(DownmuxerColors.white,     70.dp to 110.dp)
+    CanvasInfo(DownmuxerColors.darkPurple, 161.dp to 189.dp),
+    CanvasInfo(DownmuxerColors.warmPurple, 133.dp to 161.dp),
+    CanvasInfo(DownmuxerColors.warmBlue,   105.dp to 133.dp),
+    CanvasInfo(DownmuxerColors.skyBlue,     77.dp to 105.dp),
+    CanvasInfo(DownmuxerColors.white,       49.dp to 77.dp)
 )
 
 @Composable
