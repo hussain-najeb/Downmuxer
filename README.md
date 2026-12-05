@@ -10,7 +10,7 @@
 > 7. **100% FOSS** (GPL-3.0) — zero ads, zero trackers, no proprietary Google Play Services or Firebase dependencies (`dependenciesInfo` stripped).
 
 > [!IMPORTANT]
-> **Downmuxer** is currently at `v0.5` (early public release). Everything works end-to-end on Android 10+ (API 29+), and if you run into a bug or broken extractor, please open an issue on [GitHub](https://github.com/hussain-najeb/Downmuxer/issues).
+> **Downmuxer** is currently at `v1.0.0` (early public release). Everything works end-to-end on Android 10+ (API 29+), and if you run into a bug or broken extractor, please open an issue on [GitHub](https://github.com/hussain-najeb/Downmuxer/issues).
 
 # What is Downmuxer?
 

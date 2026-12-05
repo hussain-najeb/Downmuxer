@@ -52,7 +52,7 @@ Each ABI gets its own deterministic `versionCode` calculated as `baseVersionCode
 | `arm64-v8a` | `2` | `12` | `app-arm64-v8a-release.apk` |
 | `x86_64` | `3` | `13` | `app-x86_64-release.apk` |
 
-If you want to build for a **single ABI** without Gradle's `splits` block (for example, in CI or an F-Droid recipe), pass `-PnoSplits` and `-PABI_FILTERS`:
+If you want to build for a **single ABI** without Gradle's `splits` block (for example, in CI), pass `-PnoSplits` and `-PABI_FILTERS`:
 
 ```bash
 ./gradlew assembleRelease -PnoSplits -PABI_FILTERS=arm64-v8a
@@ -63,37 +63,6 @@ If you want to build for a **single ABI** without Gradle's `splits` block (for e
 ## Signing a Release Build
 
 Release signing is configured automatically whenever a `keystore.properties` file exists in the repository root (`keystore.properties` and `*.jks` / `*.keystore` are gitignored).
-
-#### 1. Generate a keystore (one-time)
-
-```bash
-mkdir -p ~/.keystores
-keytool -genkeypair -v \
-  -keystore ~/.keystores/downmuxer-release.jks \
-  -storetype PKCS12 \
-  -keyalg RSA -keysize 4096 \
-  -validity 10000 \
-  -alias downmuxer
-```
-
-#### 2. Create `keystore.properties` in the project root
-
-```properties
-storeFile=/home/your-user/.keystores/downmuxer-release.jks
-storePassword=YOUR_PASSWORD
-keyAlias=downmuxer
-keyPassword=YOUR_PASSWORD
-```
-
-#### 3. Build and verify
-
-```bash
-./gradlew assembleRelease
-keytool -printcert -jarfile app/build/outputs/apk/release/app-arm64-v8a-release.apk
-```
-
-> [!IMPORTANT]
-> Never commit your `.jks` keystore or `keystore.properties`, and always keep an offline/encrypted backup of both the keystore file and its password. Losing the signing key prevents existing users from installing future updates without uninstalling the app first.
 
 ## Project Structure
 

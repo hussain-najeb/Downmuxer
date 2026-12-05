@@ -10,7 +10,7 @@ Downloader (yt-dlp):
 - Local download history with sorting, metadata viewer, and single or bulk deletion
 
 Converter (FFmpeg):
-- Convert video (MP4, MKV, MOV, AVI, WEBM), audio (WAV, MP3, M4A, FLAC, OGG), and images (GIF, JPG, PNG) on-device
+- Convert video (MP4, MKV, MOV, AVI, WEBM), audio (WAV, MP3, M4A, FLAC, OGG, OPUS), and images (GIF, JPG, PNG, WEBP) on-device
 - Audio bitrate, normalization, mono downmix, video resolution scaling, CRF quality, thread limits, and hardware encoding
 - Background conversions with live progress, logs, notifications, and quick playback
 

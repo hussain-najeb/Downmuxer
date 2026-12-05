@@ -55,16 +55,10 @@ fun MediaThumbnailImage(
     val request = remember(uri, finishedCheck, embeddedThumbnail) {
         ImageRequest.Builder(context)
             .data(
-                if (finishedCheck && embeddedThumbnail != null) {
-                    embeddedThumbnail
-                } else {
-                    uri
-                }
+                if (finishedCheck && embeddedThumbnail != null) embeddedThumbnail else uri
             )
             .apply {
-                if (finishedCheck && embeddedThumbnail == null) {
-                    videoFrameMillis(5000)
-                }
+                if (finishedCheck && embeddedThumbnail == null) videoFrameMillis(5_000)
             }
             .build()
     }
