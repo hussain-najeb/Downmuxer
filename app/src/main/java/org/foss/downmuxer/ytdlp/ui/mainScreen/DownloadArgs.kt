@@ -165,7 +165,7 @@ fun DownloaderArgs(
         ),
         InfoListClass(
             title = "Set Retries",
-            description = "Set the amount of retries that ytdlp does when downloading",
+            description = "Set the amount of retries that yt-dlp does when downloading",
             dialogAppearance = true,
             dialogTitle = "Retry Attempts",
             specialDescription = buildAnnotatedString {

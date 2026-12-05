@@ -180,7 +180,7 @@ fun DownmuxerAppMainScreen(
             )
         }
 
-        // Ytdlp
+        // yt-dlp
         composable<Miscellaneous.DownloaderLogs> { backStackEntry ->
             val route = backStackEntry.toRoute<Miscellaneous.DownloaderLogs>()
             DownloaderLogs(

@@ -109,7 +109,7 @@ class DownloaderSettingsViewModel(application: Application) : AndroidViewModel(a
 
                     null -> {
                         settingsTab.setUpToDate(false)
-                        "dlp update completed with an unknown result"
+                        "yt-dlp update completed with an unknown result"
                     }
                 }
 

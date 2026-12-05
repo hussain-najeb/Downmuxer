@@ -158,8 +158,8 @@ fun AdvancedDownloaderSettings(
             position = TilePosition.MIDDLE
         ),
         InfoListClass(
-            title = "Yt-dlp Arguments",
-            description = "Press to view all the arguments that ytdlp has for downloads that are more specialized than this high-level tab",
+            title = "yt-dlp Arguments",
+            description = "Press to view all the arguments that yt-dlp has for downloads that are more specialized than this high-level tab",
             image = R.drawable.parentheses,
             position = TilePosition.MIDDLE,
             route = Miscellaneous.DownloaderArgs
@@ -197,7 +197,7 @@ fun AdvancedDownloaderSettings(
             position = TilePosition.MIDDLE
         ),
         InfoListClass(
-            title = "Yt-dlp HLS Options",
+            title = "yt-dlp HLS Options",
             description = "HLS options for fragment download",
             image = R.drawable.aria2_hls,
             dialogAppearance = true,

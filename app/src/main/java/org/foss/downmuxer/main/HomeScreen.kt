@@ -82,7 +82,7 @@ fun HomeScreen(
         ScreenInfo(
             screen = MainScreens.Downloader,
             title = "Downloader",
-            description = "A modern implementation of ytdlp to android with powerful additions.",
+            description = "A downloader tab with many options",
             image = R.drawable.download_side_bar,
             buttonIcon = if (quickDownloads) R.drawable.speed else null,
             iconModifier = Modifier.rotate(iconRotate),
@@ -121,7 +121,7 @@ fun HomeScreen(
         ScreenInfo(
             screen = MainScreens.Converter,
             title = "Converter",
-            description = "A hardware accelerated, powerful conversion tab based on FFmpeg",
+            description = "Configurable ffmpeg tab with many options",
             image = R.drawable.ffmpeg,
             onClick = null,
             enabled = true,
@@ -130,7 +130,7 @@ fun HomeScreen(
         ScreenInfo(
             screen = MainScreens.Settings,
             title = "Preferences",
-            description = "An extensive Preferences tab for all your options",
+            description = "Settings page for all the app features",
             image = R.drawable.prefs,
             onClick = null,
             enabled = true,

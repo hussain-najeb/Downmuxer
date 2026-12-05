@@ -81,11 +81,11 @@ fun SimpleDownloaderPage(
 
     val simpleDownloaderSettings = listOf(
         InfoListClass(
-            title = "Update Yt-dlp",
+            title = "Update yt-dlp",
             description = if (isCheckingForUpdate) ytdlpUpdateStatus ?: "Checking for update..." else "Current version is $currentVersionName",
             icon = Icons.Default.Update,
             dialogAppearance = true,
-            dialogTitle = "Updating Yt-dlp",
+            dialogTitle = "Updating yt-dlp",
             dialogImage = R.drawable.update_icon,
             specialDescription = buildAnnotatedString {
                 withStyle(normalText) { append("Updating") }

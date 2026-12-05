@@ -47,7 +47,7 @@ fun SettingsScreen(
         listOf(
             InfoListClass(
                 title = "Downloader Settings",
-                description = "Changing the settings for Ytdlp",
+                description = "Changing the settings for yt-dlp",
                 image = R.drawable.yt_dlp,
                 route = SettingsScreens.SimpleDownloader,
                 position = TilePosition.SOLO,

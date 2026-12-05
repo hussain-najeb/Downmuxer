@@ -86,7 +86,7 @@ data class ScreenInfo(
 enum class FormatKind { Video, Audio, Idle }
 
 
-// audio quality class to pass for ytdlp.
+// audio quality class to pass for yt-dlp.
 enum class AudioQuality(val audioQuality: String) {
     BEST("0"),   // ~220-260 kbps (V0)
     HIGH("2"),   // ~170-210 kbps (V2)
