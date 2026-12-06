@@ -1,182 +1,94 @@
 AntiFeatures:
   NonFreeNet:
-    en-US: Downloads media from third-party streaming services (such as YouTube) and optionally fetches yt-dlp updates from GitHub.
-
+    en-US: Downloads media from third-party streaming services (such as YouTube) and
+      optionally fetches yt-dlp updates from GitHub.
 Categories:
   - Internet
   - Multimedia
-
 License: GPL-3.0-only
 AuthorName: Hussain Najeb
-
 SourceCode: https://github.com/hussain-najeb/Downmuxer
 IssueTracker: https://github.com/hussain-najeb/Downmuxer/issues
 Changelog: https://github.com/hussain-najeb/Downmuxer/releases
+
+AutoName: Downmuxer
 
 RepoType: git
 Repo: https://github.com/hussain-najeb/Downmuxer.git
 
 Builds:
-  - versionName: '1.5.0'
+  - versionName: 1.5.0
     versionCode: 21
     commit: 32d14734a6a2a9420fab1334b5fd4553be47aa4d
     subdir: app
-    sudo: |
-      apt-get update
-      apt-get install -y \
-        autoconf \
-        automake \
-        autopoint \
-        binutils \
-        bison \
-        build-essential \
-        clang \
-        cmake \
-        coreutils \
-        curl \
-        dpkg-dev \
-        file \
-        flex \
-        gawk \
-        gettext \
-        git \
-        gperf \
-        intltool \
-        jq \
-        libbz2-dev \
-        libffi-dev \
-        liblzma-dev \
-        libsqlite3-dev \
-        libssl-dev \
-        libtool \
-        libtool-bin \
-        lld \
-        lzip \
-        m4 \
-        meson \
-        nasm \
-        ninja-build \
-        patch \
-        patchelf \
-        perl \
-        pkg-config \
-        python-is-python3 \
-        python3 \
-        python3-pip \
-        python3-venv \
-        tar \
-        tcl \
-        unzip \
-        xz-utils \
-        zip \
-        zlib1g-dev \
-        zstd
-      mkdir -p /data/data/com.termux/files/usr
-      chown -R "$(stat -c '%u:%g' .)" /data
+    sudo:
+      - apt-get update
+      - apt-get install -y autoconf automake autopoint binutils bison build-essential
+        clang cmake coreutils curl dpkg-dev file flex gawk gettext git gperf intltool
+        jq libbz2-dev libffi-dev liblzma-dev libsqlite3-dev libssl-dev libtool libtool-bin
+        lld lzip m4 meson nasm ninja-build patch patchelf perl pkg-config python-is-python3
+        python3 python3-pip python3-venv tar tcl unzip xz-utils zip zlib1g-dev zstd
+      - mkdir -p /data/data/com.termux/files/usr
+      - chown -R "$(stat -c '%u:%g' .)" /data
     gradle:
       - yes
     output: build/outputs/apk/release/Downmuxer-armeabi-v7a.apk
     srclibs:
       - youtubedl-android-next@ba0ca5e71bdfc5664311aeb0df11a9e70f7c53c2
-    prebuild: |
-      sed -i 's|maven { url = uri("https://jitpack.io") }|mavenLocal()|' ../settings.gradle.kts
-      sed -i -e 's|com\.github\.hussain-najeb|io.github.hussain-najeb|g' -e 's|youtubedlNext = "v\([0-9][^"]*\)"|youtubedlNext = "\1"|' ../gradle/libs.versions.toml
-      rm -rf $$youtubedl-android-next$$/natives/src/main/jniLibs $$youtubedl-android-next$$/natives-x86_64/src/main/jniLibs
-    build: |
-      ABIS=armeabi-v7a \
-      TERMUX_NDK_ROOT="$ANDROID_NDK" \
-      ANDROID_SDK_ROOT="$ANDROID_HOME" \
+    prebuild:
+      - sed -i 's|maven { url = uri("https://jitpack.io") }|mavenLocal()|' ../settings.gradle.kts
+      - sed -i -e 's|com\.github\.hussain-najeb|io.github.hussain-najeb|g' -e 's|youtubedlNext
+        = "v\([0-9][^"]*\)"|youtubedlNext = "\1"|' ../gradle/libs.versions.toml
+      - rm -rf $$youtubedl-android-next$$/natives/src/main/jniLibs $$youtubedl-android-next$$/natives-x86_64/src/main/jniLibs
+    build:
+      - ABIS=armeabi-v7a TERMUX_NDK_ROOT="$ANDROID_NDK" ANDROID_SDK_ROOT="$ANDROID_HOME"
         $$youtubedl-android-next$$/build-scripts/dl-scripts/build-all.sh
-      pushd $$youtubedl-android-next$$
-      JITPACK=true ./gradlew :natives:publishToMavenLocal :main-lib:publishToMavenLocal
-      popd
+      - pushd $$youtubedl-android-next$$
+      - JI1TPACK=true ./gradlew :natives:publishToMavenLocal :main-lib:publishToMavenLocal
+      - popd
     ndk: 30.0.16248370
     gradleprops:
       - noSplits
       - ABI_FILTERS=armeabi-v7a
 
-  - versionName: '1.5.0'
+  - versionName: 1.5.0
     versionCode: 22
     commit: 32d14734a6a2a9420fab1334b5fd4553be47aa4d
     subdir: app
-    sudo: |
-      apt-get update
-      apt-get install -y \
-        autoconf \
-        automake \
-        autopoint \
-        binutils \
-        bison \
-        build-essential \
-        clang \
-        cmake \
-        coreutils \
-        curl \
-        dpkg-dev \
-        file \
-        flex \
-        gawk \
-        gettext \
-        git \
-        gperf \
-        intltool \
-        jq \
-        libbz2-dev \
-        libffi-dev \
-        liblzma-dev \
-        libsqlite3-dev \
-        libssl-dev \
-        libtool \
-        libtool-bin \
-        lld \
-        lzip \
-        m4 \
-        meson \
-        nasm \
-        ninja-build \
-        patch \
-        patchelf \
-        perl \
-        pkg-config \
-        python-is-python3 \
-        python3 \
-        python3-pip \
-        python3-venv \
-        tar \
-        tcl \
-        unzip \
-        xz-utils \
-        zip \
-        zlib1g-dev \
-        zstd
-      mkdir -p /data/data/com.termux/files/usr
-      chown -R "$(stat -c '%u:%g' .)" /data
+    sudo:
+      - apt-get update
+      - apt-get install -y autoconf automake autopoint binutils bison build-essential
+        clang cmake coreutils curl dpkg-dev file flex gawk gettext git gperf intltool
+        jq libbz2-dev libffi-dev liblzma-dev libsqlite3-dev libssl-dev libtool libtool-bin
+        lld lzip m4 meson nasm ninja-build patch patchelf perl pkg-config python-is-python3
+        python3 python3-pip python3-venv tar tcl unzip xz-utils zip zlib1g-dev zstd
+      - mkdir -p /data/data/com.termux/files/usr
+      - chown -R "$(stat -c '%u:%g' .)" /data
     gradle:
       - yes
     output: build/outputs/apk/release/Downmuxer-arm64-v8a.apk
     srclibs:
       - youtubedl-android-next@ba0ca5e71bdfc5664311aeb0df11a9e70f7c53c2
-    prebuild: |
-      sed -i 's|maven { url = uri("https://jitpack.io") }|mavenLocal()|' ../settings.gradle.kts
-      sed -i -e 's|com\.github\.hussain-najeb|io.github.hussain-najeb|g' -e 's|youtubedlNext = "v\([0-9][^"]*\)"|youtubedlNext = "\1"|' ../gradle/libs.versions.toml
-      rm -rf $$youtubedl-android-next$$/natives/src/main/jniLibs $$youtubedl-android-next$$/natives-x86_64/src/main/jniLibs
-    build: |
-      ABIS=arm64-v8a \
-      TERMUX_NDK_ROOT="$ANDROID_NDK" \
-      ANDROID_SDK_ROOT="$ANDROID_HOME" \
+    prebuild:
+      - sed -i 's|maven { url = uri("https://jitpack.io") }|mavenLocal()|' ../settings.gradle.kts
+      - sed -i -e 's|com\.github\.hussain-najeb|io.github.hussain-najeb|g' -e 's|youtubedlNext
+        = "v\([0-9][^"]*\)"|youtubedlNext = "\1"|' ../gradle/libs.versions.toml
+      - rm -rf $$youtubedl-android-next$$/natives/src/main/jniLibs $$youtubedl-android-next$$/natives-x86_64/src/main/jniLibs
+    build:
+      - ABIS=arm64-v8a TERMUX_NDK_ROOT="$ANDROID_NDK" ANDROID_SDK_ROOT="$ANDROID_HOME"
         $$youtubedl-android-next$$/build-scripts/dl-scripts/build-all.sh
-      pushd $$youtubedl-android-next$$
-      JITPACK=true ./gradlew :natives:publishToMavenLocal :main-lib:publishToMavenLocal
-      popd
+      - pushd $$youtubedl-android-next$$
+      - JITPACK=true ./gradlew :natives:publishToMavenLocal :main-lib:publishToMavenLocal
+      - popd
     ndk: 30.0.16248370
     gradleprops:
       - noSplits
       - ABI_FILTERS=arm64-v8a
 
-AutoUpdateMode: Version v%v
+AutoUpdateMode: Version
 UpdateCheckMode: Tags
 VercodeOperation:
   - '%c*10+1'
   - '%c*10+2'
-CurrentVersion: '1.5.0'
+CurrentVersion: 1.5.0
 CurrentVersionCode: 22
