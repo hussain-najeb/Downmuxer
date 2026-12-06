@@ -1,0 +1,3 @@
+v1.5.1:
+- Added youtubedl-android-next as a git submodule for cleaner from-source F-Droid builds
+- Updated native stack (Python 3.14, OpenSSL 3.6, curl-impersonate/curl_cffi, QuickJS-NG, FFmpeg 9, aria2-next) with full arm64-v8a and armeabi-v7a support
