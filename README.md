@@ -6,7 +6,7 @@ Downmuxer is a free, open-source Android media downloader and converter.
 > 1. Full [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) downloading with quality presets for video and for audio.
 > 2. Built-in **FFmpeg 9.0.2** converter tab with MediaCodec hardware encoding and software fallback for video, audio, and images.
 > 3. Quick Downloads (one-tap clipboard download right from the Home screen) and Sequential Downloads (background multi-URL queue).
-> 4. Ships [QuickJS-NG](https://github.com/quickjs-ng/quickjs), [Aria2-Next](https://github.com/AnInsomniacy/aria2-next), and [Curl-Impersonate](https://github.com/hussain-najeb/curl-impersonate) (`curl_cffi`) out of the box.
+> 4. Ships [QuickJS-NG](https://github.com/quickjs-ng/quickjs), [Aria2-Next](https://github.com/AnInsomniacy/aria2-next), and [Curl-Impersonate](https://github.com/lexiforest/curl-impersonate) (`curl_cffi`) out of the box.
 > 5. Native Android Share Sheet integration for both URLs (straight to Downloader) and local video/audio/image files (straight to Converter).
 > 6. Local Room download history, WorkManager background tasks.
 
