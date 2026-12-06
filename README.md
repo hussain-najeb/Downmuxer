@@ -44,7 +44,9 @@ Requires Android 10 (API 29) or newer.
 - Grab the APK that matches your phone's CPU architecture from the [**Releases**](https://github.com/hussain-najeb/Downmuxer/releases) page:
   - an **`arm64-v8a`** release for the app, tested and tried with the bundled stack.
   - and surprisingly, an **`armeabi-v7a`** build! this took a lot of effort to cross-compile, and was also tested on real hardware.
-- You can track releases automatically with [**Obtainium**](https://github.com/ImranR98/Obtainium) as well.
+- You can track releases automatically with [**Obtainium**](https://github.com/ImranR98/Obtainium) as well:
+
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22org.foss.downmuxer%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhussain-najeb%2FDownmuxer%22%2C%22author%22%3A%22hussain-najeb%22%2C%22name%22%3A%22Downmuxer%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60" /></a>
 
 ## Downloader
 
