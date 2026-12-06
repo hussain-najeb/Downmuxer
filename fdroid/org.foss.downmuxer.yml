@@ -74,25 +74,25 @@ Builds:
       chown -R "$(stat -c '%u:%g' .)" /data
     gradle:
       - yes
-    gradleprops:
-      - noSplits
-      - ABI_FILTERS=armeabi-v7a
     output: build/outputs/apk/release/Downmuxer-armeabi-v7a.apk
-    ndk: 30.0.16248370
+    srclibs:
+      - youtubedl-android-next@v1.5.0
     prebuild: |
       sed -i 's|maven { url = uri("https://jitpack.io") }|mavenLocal()|' ../settings.gradle.kts
       sed -i -e 's|com\.github\.hussain-najeb|io.github.hussain-najeb|g' -e 's|youtubedlNext = "v\([0-9][^"]*\)"|youtubedlNext = "\1"|' ../gradle/libs.versions.toml
-      git clone https://github.com/hussain-najeb/youtubedl-android-next.git ../youtubedl-android-next
-      git -C ../youtubedl-android-next checkout v1.5.0
-      rm -rf ../youtubedl-android-next/natives/src/main/jniLibs ../youtubedl-android-next/natives-x86_64/src/main/jniLibs
+      rm -rf $$youtubedl-android-next$$/natives/src/main/jniLibs $$youtubedl-android-next$$/natives-x86_64/src/main/jniLibs
     build: |
       ABIS=armeabi-v7a \
       TERMUX_NDK_ROOT="$ANDROID_NDK" \
       ANDROID_SDK_ROOT="$ANDROID_HOME" \
-        ../youtubedl-android-next/build-scripts/dl-scripts/build-all.sh
-      pushd ../youtubedl-android-next
+        $$youtubedl-android-next$$/build-scripts/dl-scripts/build-all.sh
+      pushd $$youtubedl-android-next$$
       JITPACK=true ./gradlew :natives:publishToMavenLocal :main-lib:publishToMavenLocal
       popd
+    ndk: 30.0.16248370
+    gradleprops:
+      - noSplits
+      - ABI_FILTERS=armeabi-v7a
 
   - versionName: '1.5.0'
     versionCode: 22
@@ -152,25 +152,25 @@ Builds:
       chown -R "$(stat -c '%u:%g' .)" /data
     gradle:
       - yes
-    gradleprops:
-      - noSplits
-      - ABI_FILTERS=arm64-v8a
     output: build/outputs/apk/release/Downmuxer-arm64-v8a.apk
-    ndk: 30.0.16248370
+    srclibs:
+      - youtubedl-android-next@v1.5.0
     prebuild: |
       sed -i 's|maven { url = uri("https://jitpack.io") }|mavenLocal()|' ../settings.gradle.kts
       sed -i -e 's|com\.github\.hussain-najeb|io.github.hussain-najeb|g' -e 's|youtubedlNext = "v\([0-9][^"]*\)"|youtubedlNext = "\1"|' ../gradle/libs.versions.toml
-      git clone https://github.com/hussain-najeb/youtubedl-android-next.git ../youtubedl-android-next
-      git -C ../youtubedl-android-next checkout v1.5.0
-      rm -rf ../youtubedl-android-next/natives/src/main/jniLibs ../youtubedl-android-next/natives-x86_64/src/main/jniLibs
+      rm -rf $$youtubedl-android-next$$/natives/src/main/jniLibs $$youtubedl-android-next$$/natives-x86_64/src/main/jniLibs
     build: |
       ABIS=arm64-v8a \
       TERMUX_NDK_ROOT="$ANDROID_NDK" \
       ANDROID_SDK_ROOT="$ANDROID_HOME" \
-        ../youtubedl-android-next/build-scripts/dl-scripts/build-all.sh
-      pushd ../youtubedl-android-next
+        $$youtubedl-android-next$$/build-scripts/dl-scripts/build-all.sh
+      pushd $$youtubedl-android-next$$
       JITPACK=true ./gradlew :natives:publishToMavenLocal :main-lib:publishToMavenLocal
       popd
+    ndk: 30.0.16248370
+    gradleprops:
+      - noSplits
+      - ABI_FILTERS=arm64-v8a
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
