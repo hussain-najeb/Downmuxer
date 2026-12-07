@@ -1,0 +1,2 @@
+v1.5.2:
+- Added -PuseLocalYoutubedl Gradle property for clean from-source F-Droid builds without patching build scripts

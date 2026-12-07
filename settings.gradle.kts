@@ -11,12 +11,18 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+val useLocalYoutubedl = providers.gradleProperty("useLocalYoutubedl").isPresent
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
+        if (useLocalYoutubedl) {
+            mavenLocal()
+        } else {
+            maven { url = uri("https://jitpack.io") }
+        }
     }
 }
 

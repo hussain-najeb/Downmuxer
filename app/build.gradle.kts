@@ -63,8 +63,8 @@ android {
 
         //noinspection EditedTargetSdkVersion
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.5.1"
+        versionCode = 4
+        versionName = "1.5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -166,7 +166,11 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation(libs.youtubedl.android.next)
+    if (project.hasProperty("useLocalYoutubedl")) {
+        implementation("io.github.hussain-najeb:youtubedl-android-next:${libs.versions.youtubedlNext.get().removePrefix("v")}")
+    } else {
+        implementation(libs.youtubedl.android.next)
+    }
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
