@@ -14,11 +14,11 @@ Downmuxer is a free, open-source Android media downloader and converter.
 
 Usually, getting an up-to-date **yt-dlp** setup with QuickJS, Curl-Impersonate, Aria2, and a modern **FFmpeg** on Android meant setting up **[Termux](https://termux.dev/en/)** and juggling CLI flags every time you wanted to save or convert a file. Downmuxer wraps that entire updated stack inside a native Compose app, backed by [**YoutubeDL-Android Next**](https://github.com/hussain-najeb/youtubedl-android-next), a fork that modernizes a lot of parts from the fantastic [youtubedl-android](https://github.com/yausername/youtubedl-android) . 
 
-Some projects like [ytdlnis](https://github.com/deniscerri/ytdlnis) (great project btw) that have curl and some of this stack, it's limited on its **FFmpeg** side and doesn't support an arm32 bit phones, which is a lot of phones (mine included)! So I cross-compiled a lot of the missing sides and updated much of the stack, see contributions:
+Some projects like [ytdlnis](https://github.com/deniscerri/ytdlnis) (great project btw) have curl and some of this stack, but are limited on the **FFmpeg** side and don't support arm32 phones, which is a lot of phones (mine included)! So I cross-compiled a lot of the missing pieces and updated much of the stack, see contributions:
 
-- This one was for Curl-Impersonate for the [github actions](https://github.com/lexiforest/curl-impersonate/pull/342).
-- This one was for using the android networking and not [c-ares](https://github.com/lexiforest/curl-impersonate/pull/344) for requests which played badly with android.
-- This one added android as an actual target for curl, so the upsteam is patched and can be done and [cross-compiled with no errors](https://github.com/lexiforest/curl_cffi/pull/877) for feature contributors!
+- This one was for Curl-Impersonate for the [GitHub Actions](https://github.com/lexiforest/curl-impersonate/pull/342).
+- This one was for using Android networking instead of [c-ares](https://github.com/lexiforest/curl-impersonate/pull/344) for requests, which played badly with Android.
+- This one added Android as an actual target for curl, so upstream is patched and can be [cross-compiled with no errors](https://github.com/lexiforest/curl_cffi/pull/877) for future contributors!
 
 This was just part of the effort to bring this stack to all android phones.
 
@@ -42,8 +42,8 @@ Just for good measure, **yt-dlp** is never silently updated in the background. W
 Requires Android 10 (API 29) or newer.
 
 - Grab the APK that matches your phone's CPU architecture from the [**Releases**](https://github.com/hussain-najeb/Downmuxer/releases) page:
-  - an **`arm64-v8a`** release for the app, tested and tried with the bundled stack.
-  - and surprisingly, an **`armeabi-v7a`** build! this took a lot of effort to cross-compile, and was also tested on real hardware.
+  - **`arm64-v8a`** — for most modern Android phones, tested with the full bundled stack.
+  - **`armeabi-v7a`** (arm32) — this took a lot of effort to cross-compile, and was also tested on real hardware.
 - You can track releases automatically with [**Obtainium**](https://github.com/ImranR98/Obtainium) and GitHub Releases as well:
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22org.foss.downmuxer%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhussain-najeb%2FDownmuxer%22%2C%22author%22%3A%22hussain-najeb%22%2C%22name%22%3A%22Downmuxer%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60" /></a>
@@ -68,7 +68,7 @@ Each download gives you a lot of info in each download card, see the picture her
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" alt="Download card" width="300" />
 
-**yt-dlp** updates are also updated with user consent:
+**yt-dlp** is also updated only with user consent:
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" alt="yt-dlp update" width="300" />
 
@@ -91,7 +91,7 @@ You can inspect the last downloaded media in the history tab:
 The **FFmpeg** implementation is just as substantial! With settings of its own, like mentioned it uses the 9.0.2 version, quite modern!
 
 - Pick any local media file or send one directly from your gallery/file manager using Share then Downmuxer and convert them!
-- The app supports these formats for it's **FFmpeg** implementation:
+- The app supports these formats for its **FFmpeg** implementation:
   - For video: `MP4`, `MKV`, `MOV`, `AVI`, `WEBM`
   - For audio: `WAV`, `MP3`, `M4A`, `FLAC`, `OGG`, `OPUS`
   - For images: `GIF`, `JPG`, `PNG`, `WEBP`
