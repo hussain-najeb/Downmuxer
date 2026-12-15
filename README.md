@@ -31,7 +31,7 @@ The underlying stack bundled with Downmuxer consists of:
 | **FFmpeg** / **FFprobe**         |                  v9.0.2 |
 | QuickJS-NG                       |                 v0.18.0 |
 | Aria2-Next                       |                 v3.0.10 |
-| Python                           |                 v3.14.6 |
+| Python                           |                 v3.14.10 |
 | Curl-CFFI / Curl-Impersonate     | 0.17.0b2 (`cffi 2.1.1`) |
 
 
