@@ -38,16 +38,16 @@ interface DownloaderSettingsRepo {
     suspend fun setQuickDownloads(value: Boolean)
     suspend fun setIpvConnection(value: IpvConnection)
     suspend fun setYtdlpChannel(value: YtdlpChannel)
-    suspend fun resetArgs(): DownloaderArgumentsSnapshot
-    suspend fun restoreArgs(snapshot: DownloaderArgumentsSnapshot)
-    suspend fun resetYtdlp(): DownloaderSettingsSnapshot
-    suspend fun restoreYtdlp(snapshot: DownloaderSettingsSnapshot)
     suspend fun setQuickFormat(value: QuickDownloadFormats)
     suspend fun setQuickVideo(value: QuickVideoQuality)
     suspend fun setQuickAudio(value: QuickAudioQuality)
     suspend fun setSeqFormat(value: SeqFormat)
     suspend fun setSeqVideo(value: SeqVideoQuality)
     suspend fun setSeqAudio(value: SeqAudioQuality)
+    suspend fun resetArgs(): DownloaderArgumentsSnapshot
+    suspend fun restoreArgs(snapshot: DownloaderArgumentsSnapshot)
+    suspend fun resetYtdlp(): DownloaderSettingsSnapshot
+    suspend fun restoreYtdlp(snapshot: DownloaderSettingsSnapshot)
 }
 
 data class DownloaderSettingsSnapshot(
