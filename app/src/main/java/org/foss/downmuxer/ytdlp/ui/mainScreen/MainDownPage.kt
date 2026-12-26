@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -58,7 +59,7 @@ fun DownloadContent(
 ) {
     val settings by downloaderSettings.settings.collectAsStateWithLifecycle()
     val videoConversionWarning = settings.videoComp
-    val upToDate = settings.upToDate
+    val showUpdateReminder = settings.updateReminder
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -112,8 +113,9 @@ fun DownloadContent(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 DownloadUpdateButton(
-                    navController,
-                    upToDate
+                    navController = navController,
+                    showUpdateReminder = showUpdateReminder,
+                    onDismiss = { downloaderSettings.setUpdateReminder(false) }
                 )
 
                 if (videoConversionWarning) Text(
@@ -301,19 +303,28 @@ private fun Connections() {
 @Composable
 private fun DownloadUpdateButton(
     navController: NavController,
-    isUpToDate: Boolean
+    showUpdateReminder: Boolean,
+    onDismiss: () -> Unit
 ) {
     Box(Modifier.fillMaxWidth()) {
-        if (!isUpToDate) TileOptions(
+        if (showUpdateReminder) TileOptions(
             title = "Update yt-dlp",
-            description = "Your version of yt-dlp is seems to be outdated, click to go to the update page",
+            description = "Tap to manually update yt-dlp in settings for the latest site fixes, or dismiss.",
             activeColor = DownmuxerColors.white,
             image = R.drawable.update_icon,
             contentColor = DownmuxerColors.downriver,
             onClick = {
                 navController.navigate(SettingsScreens.SimpleDownloader)
             },
-            shape = TilePosition.SOLO.TileShaper()
+            shape = TilePosition.SOLO.TileShaper(),
+            content = {
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.close),
+                        contentDescription = "Dismiss update prompt"
+                    )
+                }
+            }
         )
     }
 }

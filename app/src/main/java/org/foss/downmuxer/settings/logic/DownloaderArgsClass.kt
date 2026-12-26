@@ -22,7 +22,7 @@ data class DownloaderArgsClass (
     val sponsorBlock: Boolean = true,
     val playlistStatus: Boolean = false,
     val sponsorBlockCategories: Set<String> = DEFAULT_SPONSOR_BLOCK_CATEGORIES,
-    val upToDate: Boolean = false,
+    val updateReminder: Boolean = true,
     val ytdlpChannel: YtdlpChannel = YtdlpChannel.Nightly,
     val wifi: Connectivity = Connectivity.Any,
     val ipvConnection: IpvConnection = IpvConnection.Disabled,

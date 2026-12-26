@@ -46,6 +46,7 @@ fun SimpleDownloaderPage(
     val ytdlpDetails = settings.ytdlpDetails
     val history = settings.history
     val bellState = settings.downloaderBellState
+    val updateReminder = settings.updateReminder
     val updateChannel = settings.ytdlpChannel
     val currentVersionName by downloaderSettingsViewModel.currentVersionName.collectAsStateWithLifecycle()
     val isCheckingForUpdate by downloaderSettingsViewModel.isCheckingForUpdate.collectAsStateWithLifecycle()
@@ -88,11 +89,15 @@ fun SimpleDownloaderPage(
             dialogTitle = "Updating yt-dlp",
             dialogImage = R.drawable.update_icon,
             specialDescription = buildAnnotatedString {
-                withStyle(normalText) { append("Updating") }
-                withStyle(highlight) { append(" yt-dlp") }
-                withStyle(normalText) { append(" is always favourable, so you get less bugs, better support, and more features. It's recommended to get the ") }
+                withStyle(normalText) { append("Manually fetch a newer ") }
+                withStyle(highlight) { append("yt-dlp") }
+                withStyle(normalText) { append(" Python zipapp directly from GitHub (outside F-Droid verification) for site fixes and extractor updates. Pick ") }
+                withStyle(highlight) { append("Stable") }
+                withStyle(normalText) { append(", ") }
                 withStyle(highlight) { append("Nightly") }
-                withStyle(normalText) { append(" version.") }
+                withStyle(normalText) { append(", or ") }
+                withStyle(highlight) { append("Master") }
+                withStyle(normalText) { append(" below to update.") }
             },
             dialogContent = {
                 ModularSegmentedButtons(
@@ -112,6 +117,20 @@ fun SimpleDownloaderPage(
                     LoadingIndicator(color = DownmuxerColors.white)
                 }
             }
+        ),
+        InfoListClass(
+            title = "Update reminder",
+            description = if (updateReminder) "Show the yt-dlp update banner" else "Hide the yt-dlp update banner",
+            liner = true,
+            image = R.drawable.update_icon,
+            onClick = { downloaderSettingsViewModel.setUpdateReminder(!updateReminder) },
+            content = {
+                SettingsSwitch(
+                    checked = updateReminder,
+                    onCheckedChange = downloaderSettingsViewModel::setUpdateReminder
+                )
+            },
+            position = TilePosition.MIDDLE
         ),
         InfoListClass(
             title = "Notifications",

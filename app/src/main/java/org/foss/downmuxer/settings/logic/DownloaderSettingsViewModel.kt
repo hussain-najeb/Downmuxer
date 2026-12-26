@@ -59,6 +59,7 @@ class DownloaderSettingsViewModel(application: Application) : AndroidViewModel(a
     fun setSeqFormat(value: SeqFormat) = launcher { setSeqFormat(value) }
     fun setSeqAudio(value: SeqAudioQuality) = launcher { setSeqAudio(value) }
     fun setSeqVideo(value: SeqVideoQuality) = launcher { setSeqVideo(value) }
+    fun setUpdateReminder(value: Boolean) = launcher { setUpdateReminder(value) }
 
     suspend fun resetDownloaderSettings(): DownloaderSettingsSnapshot = settingsTab.resetYtdlp()
     suspend fun restoreDownloaderSettings(snapshot: DownloaderSettingsSnapshot) = settingsTab.restoreYtdlp(snapshot)
@@ -73,7 +74,7 @@ class DownloaderSettingsViewModel(application: Application) : AndroidViewModel(a
     private val _ytdlpUpdateStatus = MutableStateFlow<String?>(null)
     val ytdlpUpdateStatus: StateFlow<String?> = _ytdlpUpdateStatus
     private val _currentVersionName =
-        MutableStateFlow(YoutubeDL.versionName(getApplication()) ?: "Unknown")
+        MutableStateFlow(YoutubeDL.versionName(getApplication()) ?: BUNDLED_YTDLP_VERSION)
     val currentVersionName: StateFlow<String> = _currentVersionName
 
     fun checkYtdlpUpdate(channel: YtdlpChannel) {
@@ -98,22 +99,21 @@ class DownloaderSettingsViewModel(application: Application) : AndroidViewModel(a
 
                 _ytdlpUpdateStatus.value = when (result) {
                     YoutubeDL.UpdateStatus.Done -> {
-                        settingsTab.setUpToDate(true)
+                        settingsTab.setUpdateReminder(false)
                         "yt-dlp updated successfully"
                     }
 
                     YoutubeDL.UpdateStatus.AlreadyUpToDate -> {
-                        settingsTab.setUpToDate(true)
+                        settingsTab.setUpdateReminder(false)
                         "yt-dlp is already up to date"
                     }
 
                     null -> {
-                        settingsTab.setUpToDate(false)
                         "yt-dlp update completed with an unknown result"
                     }
                 }
 
-                _currentVersionName.value = YoutubeDL.versionName(getApplication()) ?: "Unknown"
+                _currentVersionName.value = YoutubeDL.versionName(getApplication()) ?: BUNDLED_YTDLP_VERSION
             } catch (e: Exception) {
                 Log.e("downmuxerYtdlpUpdater", "yt-dlp update failed", e)
                 _ytdlpUpdateStatus.value =
@@ -123,5 +123,9 @@ class DownloaderSettingsViewModel(application: Application) : AndroidViewModel(a
                 isUpdatingYtdlp.set(false)
             }
         }
+    }
+
+    companion object {
+        private const val BUNDLED_YTDLP_VERSION = "2026.11.04.232659"
     }
 }

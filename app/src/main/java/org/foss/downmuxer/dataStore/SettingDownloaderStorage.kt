@@ -31,7 +31,7 @@ interface DownloaderSettingsRepo {
     suspend fun setYtdlpDetails(value: Boolean)
     suspend fun setSponsorBlock(value: Boolean)
     suspend fun setSponsorBlockCategories(value: Set<String>)
-    suspend fun setUpToDate(value: Boolean)
+    suspend fun setUpdateReminder(value: Boolean)
     suspend fun setWifi(value: Connectivity)
     suspend fun setFragRetries(value: Int)
     suspend fun setRetries(value: Int)
@@ -105,6 +105,7 @@ val SPONSOR_BLOCK_IMPLEMENTATION = booleanPreferencesKey("sponsor_block")
 val DEFAULT_SPONSOR_BLOCK_CATEGORIES = setOf("sponsor", "selfpromo", "interaction")
 val SPONSOR_BLOCK_CATEGORIES = stringSetPreferencesKey("sponsor_block_categories")
 val UP_TO_DATE = booleanPreferencesKey("up_to_date")
+val UPDATE_REMINDER = booleanPreferencesKey("update_reminder")
 val YTDLP_CHANNEL = stringPreferencesKey("ytdlp_channels")
 val WIFI = stringPreferencesKey("wifi")
 val IPV = stringPreferencesKey("ipv")
@@ -157,7 +158,7 @@ class DataStoreDownloaderSettings(private val settingStore: DataStore<Preference
             sponsorBlock = prefs[SPONSOR_BLOCK_IMPLEMENTATION] ?: defaults.sponsorBlock,
             playlistStatus = prefs[PLAYLIST_STATUS] ?: defaults.playlistStatus,
             sponsorBlockCategories = prefs[SPONSOR_BLOCK_CATEGORIES] ?: defaults.sponsorBlockCategories,
-            upToDate = prefs[UP_TO_DATE] ?: defaults.upToDate,
+            updateReminder = prefs[UPDATE_REMINDER] ?: prefs[UP_TO_DATE]?.not() ?: defaults.updateReminder,
             ytdlpChannel = prefs.getEnum(YTDLP_CHANNEL, defaults.ytdlpChannel),
             wifi = prefs.getEnum(WIFI, defaults.wifi),
             ipvConnection = prefs.getEnum(IPV, defaults.ipvConnection),
@@ -207,7 +208,7 @@ class DataStoreDownloaderSettings(private val settingStore: DataStore<Preference
     override suspend fun setYtdlpDetails(value: Boolean) = set(DOWNLOADING_DETAILS, value)
     override suspend fun setSponsorBlock(value: Boolean) = set(SPONSOR_BLOCK_IMPLEMENTATION, value)
     override suspend fun setSponsorBlockCategories(value: Set<String>) = set(SPONSOR_BLOCK_CATEGORIES, value)
-    override suspend fun setUpToDate(value: Boolean) = set(UP_TO_DATE, value)
+    override suspend fun setUpdateReminder(value: Boolean) = set(UPDATE_REMINDER, value)
     override suspend fun setYtdlpChannel(value: YtdlpChannel) = setEnum(YTDLP_CHANNEL, value)
     override suspend fun setWifi(value: Connectivity) = setEnum(WIFI, value)
     override suspend fun setIpvConnection(value: IpvConnection) = setEnum(IPV, value)
