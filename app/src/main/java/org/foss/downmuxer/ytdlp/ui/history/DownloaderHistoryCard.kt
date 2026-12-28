@@ -106,21 +106,21 @@ fun HistoryCard(
                             .aspectRatio(16f / 9f)
                             .clip(shape = RoundedCornerShape(12.dp))
                     )
-                    Box(
-                        modifier = Modifier
-                            .padding(5.dp)
-                            .wrapContentSize()
-                            .background(
-                                color = DownmuxerColors.warmPurple.copy(alpha = 0.75f),
-                                shape = RoundedCornerShape(5.dp)
-                            )
-                            .wrapContentSize()
-                            .align(Alignment.BottomEnd)
-                    ) {
-                        if (resolution != null) {
+                    val resolutionLabel = resolutionFormatting(resolution)
+                    if (resolutionLabel != null) {
+                        Box(
+                            modifier = Modifier
+                                .padding(5.dp)
+                                .wrapContentSize()
+                                .background(
+                                    color = DownmuxerColors.warmPurple.copy(alpha = 0.75f),
+                                    shape = RoundedCornerShape(5.dp)
+                                )
+                                .wrapContentSize()
+                                .align(Alignment.BottomEnd)
+                        ) {
                             Text(
-                                text = if (resolution.equals("audio only", ignoreCase = true))
-                                    resolution else "${resolutionFormatting(resolution)}p",
+                                text = resolutionLabel,
                                 color = DownmuxerColors.white,
                                 fontStyle = FontStyle.Normal,
                                 fontFamily = FontFamily.Default,

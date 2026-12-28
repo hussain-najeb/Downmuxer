@@ -63,8 +63,8 @@ android {
 
         //noinspection EditedTargetSdkVersion
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.5.3"
+        versionCode = 6
+        versionName = "1.5.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

@@ -68,7 +68,7 @@ fun HelperButton(
             painter = painterResource(id = image),
             tint = iconColor,
             modifier = Modifier.size(27.dp),
-            contentDescription = "Back Button"
+            contentDescription = null
         )
     }
 

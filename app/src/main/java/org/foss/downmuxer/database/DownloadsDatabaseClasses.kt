@@ -3,7 +3,7 @@ package org.foss.downmuxer.database
 import androidx.room.Entity
 
 @Entity(
-    tableName = "downloads", primaryKeys = ["extractor", "videoId"]
+    tableName = "downloads", primaryKeys = ["fileUri"]
 )
 data class DownloadsDatabaseField(
     val extractor: String,

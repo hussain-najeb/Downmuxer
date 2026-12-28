@@ -34,6 +34,11 @@ fun sizeFormatting(byte: Long): String {
     }
 }
 
-fun resolutionFormatting(resolution: String): String {
-    return resolution.substringAfter("x")
+fun resolutionFormatting(resolution: String?): String? {
+    val trimmed = resolution?.trim().orEmpty()
+    if (trimmed.isEmpty() || trimmed.equals("unknown", ignoreCase = true)) return null
+    if (trimmed.equals("audio only", ignoreCase = true)) return trimmed
+    val height = trimmed.substringAfter("x").trim()
+    if (height.isEmpty()) return null
+    return if (height.all(Char::isDigit)) "${height}p" else height
 }

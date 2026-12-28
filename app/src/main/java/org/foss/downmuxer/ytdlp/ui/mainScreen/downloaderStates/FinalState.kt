@@ -154,10 +154,14 @@ private fun Description(
                 )
             }
             Row {
-                metadata.resolution.let {
+                val details = buildList {
+                    resolutionFormatting(metadata.resolution)?.let(::add)
+                    metadata.audioQuality?.let { add("audio quality is $it kbps") }
+                    if (metadata.format.isNotBlank()) add(metadata.format)
+                }.joinToString(" | ")
+                if (details.isNotEmpty()) {
                     Text(
-                        text = if (it.equals("audio only", ignoreCase = true))
-                            metadata.resolution else "${resolutionFormatting(it)}p",
+                        text = details,
                         fontSize = 15.sp,
                         color = DownmuxerColors.offWhiteTextColor,
                         maxLines = 1,
@@ -166,25 +170,6 @@ private fun Description(
                             .padding(start = 7.dp, top = 7.dp)
                     )
                 }
-                metadata.audioQuality?.let {
-                    Text(
-                        text = " | audio quality is $it kbps",
-                        fontSize = 15.sp,
-                        color = DownmuxerColors.offWhiteTextColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .padding(top = 7.dp)
-                    )
-                }
-                Text(
-                    text = " | ${metadata.format}",
-                    fontSize = 15.sp,
-                    color = DownmuxerColors.offWhiteTextColor,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .padding(top = 7.dp)
-                )
             }
         }
     }

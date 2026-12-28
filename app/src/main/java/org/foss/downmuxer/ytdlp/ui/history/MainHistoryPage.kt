@@ -164,8 +164,8 @@ fun History(
                         )
                     }
                 } else {
-                    items(state.downloads, key = { "${it.extractor}: ${it.videoId}" }) { list ->
-                        val key = "${list.extractor}:${list.videoId}"
+                    items(state.downloads, key = { it.fileUri }) { list ->
+                        val key = list.fileUri
                         Column(modifier = Modifier.fillMaxWidth()) {
                             HistoryCard(
                                 thumbnail = list.thumbnail,

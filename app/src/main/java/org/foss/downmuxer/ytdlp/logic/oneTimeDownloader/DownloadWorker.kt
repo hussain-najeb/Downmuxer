@@ -27,6 +27,7 @@ import org.foss.downmuxer.database.DownloadsDatabaseField
 import org.foss.downmuxer.main.MainActivity
 import org.foss.downmuxer.utils.CopiedFile
 import org.foss.downmuxer.ytdlp.logic.sequentialDownloader.SEQUENTIAL_URL
+import org.foss.downmuxer.ytdlp.logic.sequentialDownloader.SequentialCancelStore
 import org.foss.youtube.next.YoutubeDL
 import kotlin.math.roundToInt
 
@@ -151,21 +152,25 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
 
     override suspend fun doWork(): Result {
+        val taskId = id
+        val sequentialUrl = inputData.getString(SEQUENTIAL_URL)
+        val url = sequentialUrl
+            ?: inputData.getString(URL)
+            ?: return Result.failure()
+
+        if (sequentialUrl != null && SequentialCancelStore.consume(taskId)) {
+            Log.d("DownloadWorker", "Skipping cancelled sequential task id=$taskId")
+            return Result.success(workDataOf("cancelled" to true))
+        }
 
         setForeground(
             createDownloaderForegroundInfo()
         )
-        val taskId = id
         val workerJob = currentCoroutineContext().job
 
         Log.d("DownloadWorker", "Started id=$taskId attempt=$runAttemptCount")
 
         val settings = DataStoreDownloaderSettings(applicationContext).settings.first()
-
-        val sequentialUrl = inputData.getString(SEQUENTIAL_URL)
-        val url = sequentialUrl
-            ?: inputData.getString(URL)
-            ?: return Result.failure()
         val audio = inputData.getString(AUDIO)?.let(AudioQuality::valueOf)
         val video = inputData.getString(VIDEO)?.let(VideoQuality::valueOf)
 
@@ -206,13 +211,13 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
                     if (justCapturedMetadata || now - lastProgressUpdateAt >= 200L) {
                         lastProgressUpdateAt = now
-                            setProgressAsync(
-                                workDataOf(
-                                    "progress" to currentProgress,
-                                    "text" to line,
-                                    "metadataJson" to capturedMetadataJson
-                                )
+                        setProgressAsync(
+                            workDataOf(
+                                "progress" to currentProgress,
+                                "text" to line,
+                                "metadataJson" to capturedMetadataJson
                             )
+                        )
                         downloaderWorkNotif.notify(
                             DOWNLOAD_NOTIFICATION_ID,
                             createDownloadNotif(
@@ -236,12 +241,21 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             Log.e("DownloadWorker", "Cancelled id=$taskId destroyed=$destroyed", e)
             throw e
         } catch (e: Exception) {
+            if (mode == DownloadMode.Sequential && SequentialCancelStore.consume(taskId)) {
+                Log.d("DownloadWorker", "Sequential task cancelled by user id=$taskId")
+                return Result.success(workDataOf("cancelled" to true))
+            }
             Log.e("DownloadWorker", "Failed id=$taskId attempt=$runAttemptCount", e)
             val error = e.message
                 ?.take(9_000)
                 ?: "Download failed"
             showFailure(e.localizedMessage ?: "Unknown error")
-            Result.failure(workDataOf("error" to error))
+            if (mode == DownloadMode.Sequential) {
+                // Return success with error payload so WorkManager continues the rest of the chain
+                Result.success(workDataOf("error" to error))
+            } else {
+                Result.failure(workDataOf("error" to error))
+            }
         }
     }
 }
@@ -256,33 +270,28 @@ private suspend fun DownloadWorker.historyRegistration(
     try {
         if (metadata != null && history) {
             val dao = DownloaderDb.getDatabase(applicationContext).downloadsDao
-            val instance = downloaderInstance.firstOrNull() ?: return
-            val oldDownloaderInstance = dao.getSimilarInstance(metadata.extractor, metadata.mediaId)
-
-            try {
-                dao.upsertDownload(
-                    DownloadsDatabaseField(
-                        extractor = metadata.extractor,
-                        videoId = metadata.mediaId,
-                        fileUri = instance.uri.toString(),
-                        url = metadata.url,
-                        title = metadata.title,
-                        uploader = metadata.uploader,
-                        thumbnail = metadata.thumbnail,
-                        duration = metadata.duration,
-                        resolution = metadata.resolution,
-                        size = instance.sizeBytes,
-                        format = instance.extension
+            for (instance in downloaderInstance) {
+                try {
+                    dao.upsertDownload(
+                        DownloadsDatabaseField(
+                            extractor = metadata.extractor,
+                            videoId = metadata.mediaId,
+                            fileUri = instance.uri.toString(),
+                            url = metadata.url,
+                            title = metadata.title,
+                            uploader = metadata.uploader,
+                            thumbnail = metadata.thumbnail,
+                            duration = metadata.duration,
+                            resolution = metadata.resolution,
+                            size = instance.sizeBytes,
+                            format = instance.extension
+                        )
                     )
-                )
-                oldDownloaderInstance?.let {
-                    applicationContext.contentResolver.delete(it.fileUri.toUri(), null, null)
+                } catch (e: Exception) {
+                    Log.e("DownloadWorker", "Failed to save download to database", e)
                 }
-            } catch (e: Exception) {
-                Log.e("DownloadWorker", "Failed to save download to database", e)
             }
         }
-
     } catch (e: Exception) {
         Log.e("downmuxer", "failed to save video JSON", e)
     }

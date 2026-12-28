@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [DownloadsDatabaseField::class],
-    version = 7,
+    version = 8,
     exportSchema = true,
     autoMigrations = []
 )
@@ -22,6 +22,6 @@ object DownloaderDb {
             context.applicationContext,
             klass = AppDatabase::class.java,
             name = "downloader.db"
-        ).build().also { instance = it }
+        ).fallbackToDestructiveMigration(true).build().also { instance = it }
     }
 }

@@ -195,9 +195,13 @@ fun InfoModalSheet(
                             modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 6.dp)
                         )
 
+                        val resolutionLabel = resolutionFormatting(resolution)
                         Text(
-                            text = if (resolution.equals("audio only", ignoreCase = true))
-                                resolution else "Resolution: ${resolutionFormatting(resolution)}p",
+                            text = when {
+                                resolutionLabel == null -> "Resolution: Unknown"
+                                resolutionLabel.equals("audio only", ignoreCase = true) -> resolutionLabel
+                                else -> "Resolution: $resolutionLabel"
+                            },
                             fontSize = 20.sp,
                             color = DownmuxerColors.white,
                             overflow = TextOverflow.Ellipsis,
