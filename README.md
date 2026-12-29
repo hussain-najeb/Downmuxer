@@ -14,7 +14,7 @@ Downmuxer is a free, open-source Android media downloader and converter.
 
 Usually, getting an up-to-date **yt-dlp** setup with QuickJS, Curl-Impersonate, Aria2, and a modern **FFmpeg** on Android meant setting up **[Termux](https://termux.dev/en/)** and juggling CLI flags every time you wanted to save or convert a file. Downmuxer wraps that entire updated stack inside a native Compose app, backed by [**YoutubeDL-Android Next**](https://github.com/hussain-najeb/youtubedl-android-next), a fork that modernizes a lot of parts from the fantastic [youtubedl-android](https://github.com/yausername/youtubedl-android) . 
 
-Some projects like [ytdlnis](https://github.com/deniscerri/ytdlnis) (great project btw) have curl and some of this stack, but are limited on the **FFmpeg** side and don't support arm32 phones, which is a lot of phones (mine included)! So I cross-compiled a lot of the missing pieces and updated much of the stack, see contributions:
+Some projects like [ytdlnis](https://github.com/deniscerri/ytdlnis) (great project btw) have curl and some of this stack, but are limited on the **FFmpeg** side, as in, it's not used outside the bounds of ytdlp, and doesn't support arm32 phones with it's curl stack and uses the default functionality instead, arm32 phones being a lot (mine included), so I cross-compiled a lot of the missing pieces and updated much of the stack, see upstream contributions to make this work:
 
 - This one was for Curl-Impersonate for the [GitHub Actions](https://github.com/lexiforest/curl-impersonate/pull/342).
 - This one was for using Android networking instead of [c-ares](https://github.com/lexiforest/curl-impersonate/pull/344) for requests, which played badly with Android.
@@ -42,10 +42,12 @@ Just for good measure, **yt-dlp** is never silently updated in the background. W
 Requires Android 10 (API 29) or newer.
 
 - Grab the APK that matches your phone's CPU architecture from the [**Releases**](https://github.com/hussain-najeb/Downmuxer/releases) page:
-  - **`arm64-v8a`** — for most modern Android phones, tested with the full bundled stack.
-  - **`armeabi-v7a`** (arm32) — this took a lot of effort to cross-compile, and was also tested on real hardware.
-- You can track releases automatically with [**Obtainium**](https://github.com/ImranR98/Obtainium) and GitHub Releases as well:
+  - **`arm64-v8a`**: available for most modern Android phones, tested with the full bundled stack.
+  - **`armeabi-v7a`** (arm32): yes, this works too! This took a lot of effort to cross-compile, and was also tested on real hardware.
+- You can track releases automatically with [**Obtainium**](https://github.com/ImranR98/Obtainium) and GitHub Releases as well.
+- You can also (*by some sort of miracle*) get this app on [**F-Droid**](https://f-droid.org/packages/org.foss.downmuxer/) as well!
 
+<a href="https://f-droid.org/packages/org.foss.downmuxer/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60" /></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22org.foss.downmuxer%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhussain-najeb%2FDownmuxer%22%2C%22author%22%3A%22hussain-najeb%22%2C%22name%22%3A%22Downmuxer%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60" /></a>
 <a href="https://github.com/hussain-najeb/Downmuxer/releases"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="60" /></a>
 
@@ -108,7 +110,7 @@ A look at the settings:
 
 ## Documentation and Building From Source
 
-Visit the [Releases](https://github.com/hussain-najeb/Downmuxer/releases) page to download this app directly, you can update the app directly as well with Obtainium (and soon f-droid... hopefully).
+Visit the [Releases](https://github.com/hussain-najeb/Downmuxer/releases) page to download this app directly, or install and update it via [F-Droid](https://f-droid.org/packages/org.foss.downmuxer/) or Obtainium.
 
 However, if you want to compile Downmuxer locally, refer to the [**Build Documentation**](BUILD.md). For how the native `.so` toolchains (Python, **FFmpeg**, QuickJS-NG, Aria2-Next, Curl-Impersonate) are cross-compiled from source, see [**YoutubeDL-Android Next's Build Documentation**](https://github.com/hussain-najeb/youtubedl-android-next/blob/master/build-scripts/BUILD.md), that document goes into the weeds of how this whole thing works.
 
